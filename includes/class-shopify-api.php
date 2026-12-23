@@ -57,6 +57,8 @@ class PRODSHOW_Shopify_API {
 					id
 					url
 					altText
+					width
+					height
 				}
 			}
 		}
@@ -104,6 +106,8 @@ class PRODSHOW_Shopify_API {
 					id
 					url
 					altText
+					width
+					height
 				}
 			}
 		}
@@ -713,6 +717,8 @@ class PRODSHOW_Shopify_API {
 						'id'          => $edge['node']['id'] ?? '',
 						'originalSrc' => $edge['node']['url'] ?? '',
 						'altText'     => $edge['node']['altText'] ?? '',
+						'width'       => $edge['node']['width'] ?? 0,
+						'height'      => $edge['node']['height'] ?? 0,
 					),
 				);
 			}

@@ -91,6 +91,7 @@ function prodshow_init() {
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-token.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-storefront.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-api.php';
+	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-product-display.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-block.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-graphql-types.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-oauth.php';

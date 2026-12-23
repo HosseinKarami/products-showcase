@@ -24,19 +24,21 @@ function initProductHovers() {
 			return;
 		}
 
-		// Store original image data after image loads
-		let originalSrc = primaryImage.src;
-		let originalAlt = primaryImage.alt;
+		const original = {
+			src: primaryImage.src,
+			srcset: primaryImage.srcset,
+			alt: primaryImage.alt,
+		};
 
-		// Update original values once image is loaded
-		if (primaryImage.complete) {
-			originalSrc = primaryImage.src;
-			originalAlt = primaryImage.alt;
-		} else {
-			primaryImage.addEventListener('load', function() {
-				originalSrc = primaryImage.src;
-				originalAlt = primaryImage.alt;
-			});
+		// The browser prefers srcset over src, so both have to change together
+		function showImage(image) {
+			if (image.srcset) {
+				primaryImage.srcset = image.srcset;
+			} else {
+				primaryImage.removeAttribute('srcset');
+			}
+			primaryImage.src = image.src;
+			primaryImage.alt = image.alt;
 		}
 
 		// Add hover listeners to each swatch
@@ -58,15 +60,17 @@ function initProductHovers() {
 			swatch.addEventListener('mouseenter', function(e) {
 				e.stopPropagation();
 				// Update primary image to show variant image
-				primaryImage.src = variantImage;
-				primaryImage.alt = variantAlt || originalAlt;
+				showImage({
+					src: variantImage,
+					srcset: swatch.getAttribute('data-variant-srcset'),
+					alt: variantAlt || original.alt,
+				});
 			});
 
 			swatch.addEventListener('mouseleave', function(e) {
 				e.stopPropagation();
 				// Restore original image
-				primaryImage.src = originalSrc;
-				primaryImage.alt = originalAlt;
+				showImage(original);
 			});
 		});
 
@@ -74,8 +78,7 @@ function initProductHovers() {
 		const productContent = card.querySelector('.prodshow-product-content');
 		if (productContent) {
 			productContent.addEventListener('mouseleave', function() {
-				primaryImage.src = originalSrc;
-				primaryImage.alt = originalAlt;
+				showImage(original);
 			});
 		}
 	});
