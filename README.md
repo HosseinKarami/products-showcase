@@ -12,7 +12,7 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 ## ✨ Features
 
 - **🎨 Native Gutenberg Block** - Built with React, zero external dependencies
-- **🎠 Beautiful Carousels** - Touch-friendly product carousels powered by Embla
+- **🎠 Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla
 - **🔲 Grid Layout** - Responsive product grid with a 2-6 column control
 - **🎯 Smart Product Display** - Show individual products or entire collections
 - **🌈 Color Swatches** - Visual product color options with hover effects  
@@ -552,6 +552,7 @@ This project is licensed under the GPL v2 or later - see the [LICENSE](LICENSE) 
 ## 💖 Credits
 
 - Built with [Embla Carousel](https://www.embla-carousel.com/)
+- Trackpad swipes by [Embla Carousel Wheel Gestures](https://github.com/xiel/embla-carousel-wheel-gestures)
 - Powered by [@wordpress/scripts](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/)
 - Inspired by modern e-commerce UX patterns
 

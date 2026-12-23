@@ -7,6 +7,8 @@
  * @package ProductsShowcase
  */
 
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
+
 /**
  * Initialize product image hover interactions
  */
@@ -112,7 +114,11 @@ function initCarousel(carouselElement) {
 		skipSnaps: false,
 		slidesToScroll: 1,
 		containScroll: 'trimSnaps'
-	});
+	}, [
+		// Sideways trackpad swipes move the carousel.
+		// Vertical scrolling is ignored, so the page still scrolls normally.
+		WheelGesturesPlugin()
+	]);
 
 	// Update button states
 	function updateButtons() {

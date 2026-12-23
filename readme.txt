@@ -18,7 +18,7 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 = Features =
 
 * **Native Gutenberg Block** - Built with React, no jQuery or third-party services on the frontend
-* **Beautiful Carousels** - Touch-friendly product carousels powered by Embla Carousel
+* **Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla Carousel
 * **Smart Product Display** - Show individual products or entire collections
 * **Color Swatches** - Visual product color options with hover effects
 * **Carousel or Grid Layout** - Horizontal carousel or a responsive grid with 2-6 columns
@@ -239,6 +239,7 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 = 1.6.2 =
 * Fixed: stores could not connect with a Shopify app created on or after December 1, 2026. Shopify now requires access tokens that expire for these apps, and the plugin requests and renews them automatically
 * New: a notice on the Dashboard and Plugins screens when the store has to be reconnected
+* New: swipe left or right on a trackpad to move the product carousel
 * Improved: the settings page explains why a connection was rejected instead of showing "Unknown error"
 
 = 1.6.1 =
@@ -374,6 +375,7 @@ Initial release of Products Showcase – Shopify Integration. Display your Shopi
 == Credits ==
 
 * Built with [Embla Carousel](https://www.embla-carousel.com/) for smooth, touch-friendly carousels
+* Trackpad swipes by [Embla Carousel Wheel Gestures](https://github.com/xiel/embla-carousel-wheel-gestures)
 * Powered by [@wordpress/scripts](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/)
 
 == Support ==
