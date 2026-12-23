@@ -89,6 +89,7 @@ function prodshow_locate_template( $template_name ) {
 function prodshow_init() {
 	// Load plugin files.
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-token.php';
+	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-storefront.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-api.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-block.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-graphql-types.php';
@@ -100,6 +101,7 @@ function prodshow_init() {
 
 	// Initialize classes.
 	new PRODSHOW_Shopify_Token();
+	new PRODSHOW_Shopify_Storefront();
 	new PRODSHOW_Shopify_API();
 	new PRODSHOW_Shopify_Block();
 	new PRODSHOW_Shopify_GraphQL_Types();

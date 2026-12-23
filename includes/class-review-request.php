@@ -97,7 +97,7 @@ class PRODSHOW_Review_Request {
 			return;
 		}
 
-		if ( get_option( 'prodshow_shopify_access_token' ) ) {
+		if ( PRODSHOW_Shopify_API::is_configured() ) {
 			self::record_first_connection();
 		}
 	}
@@ -148,7 +148,7 @@ class PRODSHOW_Review_Request {
 		}
 
 		// Never ask on a site that is no longer connected to a store.
-		if ( ! get_option( 'prodshow_shopify_access_token' ) || PRODSHOW_Shopify_Token::needs_reconnect() ) {
+		if ( ! PRODSHOW_Shopify_API::is_configured() || PRODSHOW_Shopify_Token::needs_reconnect() ) {
 			return false;
 		}
 
