@@ -442,7 +442,7 @@ body.prodshow-active #screen-meta {
 
 .prodshow-status-label {
 	flex-shrink: 0;
-	min-width: 100px;
+	min-width: 110px;
 	font-weight: 600;
 	color: var(--ps-muted);
 }
