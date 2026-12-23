@@ -225,8 +225,8 @@ class PRODSHOW_Shopify_Token {
 			return self::reconnect_error();
 		}
 
-		if ( 200 === $status && self::needs_reconnect() ) {
-			delete_option( self::OPTION_NEEDS_RECONNECT );
+		if ( 200 === $status ) {
+			self::clear_reconnect();
 		}
 
 		return $response;
@@ -239,6 +239,29 @@ class PRODSHOW_Shopify_Token {
 	 */
 	public static function needs_reconnect() {
 		return (bool) get_option( self::OPTION_NEEDS_RECONNECT );
+	}
+
+	/**
+	 * Record that the store has to be reconnected
+	 */
+	public static function flag_reconnect() {
+		if ( self::needs_reconnect() ) {
+			return;
+		}
+
+		update_option( self::OPTION_NEEDS_RECONNECT, time() );
+
+		// Make the settings page re-test instead of showing a cached success.
+		delete_transient( 'prodshow_shopify_connection_status' );
+	}
+
+	/**
+	 * Record that the connection works again
+	 */
+	public static function clear_reconnect() {
+		if ( self::needs_reconnect() ) {
+			delete_option( self::OPTION_NEEDS_RECONNECT );
+		}
 	}
 
 	/**
@@ -521,20 +544,6 @@ class PRODSHOW_Shopify_Token {
 	}
 
 	/**
-	 * Record that the store has to be reconnected
-	 */
-	private static function flag_reconnect() {
-		if ( self::needs_reconnect() ) {
-			return;
-		}
-
-		update_option( self::OPTION_NEEDS_RECONNECT, time() );
-
-		// Make the settings page re-test instead of showing a cached success.
-		delete_transient( 'prodshow_shopify_connection_status' );
-	}
-
-	/**
 	 * Error for a connection only an administrator can restore
 	 *
 	 * @return WP_Error
@@ -542,7 +551,7 @@ class PRODSHOW_Shopify_Token {
 	private static function reconnect_error() {
 		return new WP_Error(
 			'reconnect_required',
-			__( 'Shopify no longer accepts this connection. Go to the Shopify Products settings page and click "Connect to Shopify" to reconnect your store.', 'products-showcase' )
+			__( 'Shopify no longer accepts this connection. Go to the Shopify Products settings page to connect your store again.', 'products-showcase' )
 		);
 	}
 

@@ -57,6 +57,8 @@ class PRODSHOW_Shopify_API {
 					id
 					url
 					altText
+					width
+					height
 				}
 			}
 		}
@@ -81,6 +83,70 @@ class PRODSHOW_Shopify_API {
 		}';
 
 	/**
+	 * Lighter selection than PRODUCT_FIELDS (fewer images/variants) so a
+	 * full collection page stays within Shopify's per-query cost limit.
+	 */
+	const COLLECTION_PRODUCT_FIELDS = '
+		id
+		title
+		handle
+		description
+		productType
+		hasOutOfStockVariants
+		status
+		priceRangeV2 {
+			minVariantPrice {
+				amount
+				currencyCode
+			}
+		}
+		images(first: 5) {
+			edges {
+				node {
+					id
+					url
+					altText
+					width
+					height
+				}
+			}
+		}
+		options {
+			id
+			name
+			values
+			optionValues {
+				swatch {
+					color
+					image {
+						alt
+						image {
+							url
+						}
+					}
+				}
+			}
+		}
+		variants(first: 20) {
+			edges {
+				node {
+					id
+					title
+					price
+					compareAtPrice
+					image {
+						url
+						altText
+					}
+					selectedOptions {
+						name
+						value
+					}
+				}
+			}
+		}';
+
+	/**
 	 * How many products to request per batched nodes() call.
 	 *
 	 * Shopify caps the cost of a single GraphQL query; with 50 variants and
@@ -89,26 +155,86 @@ class PRODSHOW_Shopify_API {
 	const BATCH_SIZE = 5;
 
 	/**
-	 * Shopify API credentials and endpoints
+	 * The store's myshopify.com domain
 	 *
 	 * @var string
 	 */
 	private $shop_url;
-	private $access_token;
 
 	/**
 	 * Constructor
 	 */
 	public function __construct() {
-		// Load credentials from WordPress options.
-		$this->shop_url      = get_option( 'prodshow_shopify_url', '' );
-		$this->access_token  = get_option( 'prodshow_shopify_access_token', '' );
+		$this->shop_url = get_option( 'prodshow_shopify_url', '' );
 
 		// Initialize hooks.
 		add_action( 'wp_ajax_prodshow_search_shopify_products', array( $this, 'ajax_search_products' ) );
 		add_action( 'wp_ajax_prodshow_search_shopify_collections', array( $this, 'ajax_search_collections' ) );
 		add_action( 'wp_ajax_prodshow_get_shopify_product', array( $this, 'ajax_get_product' ) );
 		add_action( 'wp_ajax_prodshow_get_shopify_collection', array( $this, 'ajax_get_collection' ) );
+	}
+
+	/**
+	 * Whether a store is connected, through Quick Connect or a Shopify app
+	 *
+	 * @return bool
+	 */
+	public static function is_configured() {
+		return get_option( 'prodshow_shopify_url' )
+			&& ( get_option( 'prodshow_shopify_access_token' ) || PRODSHOW_Shopify_Storefront::is_active() );
+	}
+
+	/**
+	 * Test the connection to the store
+	 *
+	 * @param int  $timeout Request timeout in seconds.
+	 * @param bool $force   Try even when an earlier attempt has just failed.
+	 * @return array Array with success, plus shop_name or message.
+	 */
+	public static function check_connection( $timeout = 15, $force = false ) {
+		if ( ! self::is_configured() ) {
+			return array(
+				'success' => false,
+				'message' => self::not_connected_error()->get_error_message(),
+			);
+		}
+
+		$response = self::send_request( array( 'query' => '{ shop { name } }' ), $timeout, $force );
+
+		if ( is_wp_error( $response ) ) {
+			return array(
+				'success' => false,
+				'message' => $response->get_error_message(),
+			);
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( isset( $body['data']['shop']['name'] ) ) {
+			return array(
+				'success'   => true,
+				'shop_name' => $body['data']['shop']['name'],
+			);
+		}
+
+		return array(
+			'success' => false,
+			'message' => $body['errors'][0]['message'] ?? __( 'Unable to verify connection.', 'products-showcase' ),
+		);
+	}
+
+	/**
+	 * Send a GraphQL request through the active connection
+	 *
+	 * @param array $payload GraphQL payload.
+	 * @param int   $timeout Request timeout in seconds.
+	 * @param bool  $force   Try even when an earlier attempt has just failed.
+	 * @return array|WP_Error HTTP response or WP_Error.
+	 */
+	private static function send_request( $payload, $timeout = 30, $force = false ) {
+		return PRODSHOW_Shopify_Storefront::is_active()
+			? PRODSHOW_Shopify_Storefront::request( $payload, $timeout, $force )
+			: PRODSHOW_Shopify_Token::admin_request( $payload, $timeout, $force );
 	}
 
 	/**
@@ -218,17 +344,12 @@ class PRODSHOW_Shopify_API {
 	 * @return array|WP_Error Array of matched products or WP_Error.
 	 */
 	public function search_products( $search_term ) {
-		// Exit early if no credentials.
-		if ( empty( $this->shop_url ) || empty( $this->access_token ) ) {
-			return new WP_Error(
-				'missing_credentials',
-				__( 'Shopify API credentials not configured. Please configure them in Settings.', 'products-showcase' )
-			);
+		if ( ! self::is_configured() ) {
+			return self::not_connected_error();
 		}
 
-		// Strip quotes/backslashes so the term can't break Shopify's search syntax;
-		// the term itself is passed as a GraphQL variable, never interpolated.
-		$search_term = trim( str_replace( array( '"', '\\' ), '', $search_term ) );
+		// The two APIs name the price range differently.
+		$price_range = PRODSHOW_Shopify_Storefront::is_active() ? 'priceRange' : 'priceRangeV2';
 
 		$query = 'query ProdshowSearchProducts($search: String!) {
 			products(first: 10, query: $search) {
@@ -240,7 +361,7 @@ class PRODSHOW_Shopify_API {
 						featuredImage {
 							url(transform: {maxWidth: 50, maxHeight: 50})
 						}
-						priceRangeV2 {
+						' . $price_range . ' {
 							minVariantPrice {
 								amount
 								currencyCode
@@ -251,25 +372,23 @@ class PRODSHOW_Shopify_API {
 			}
 		}';
 
-		$response = $this->execute_graphql_query( $query, array( 'search' => 'title:*' . $search_term . '*' ) );
+		$edges = $this->run_search( 'products', $query, $search_term );
 
-		if ( is_wp_error( $response ) ) {
-			return $response;
+		if ( is_wp_error( $edges ) ) {
+			return $edges;
 		}
 
 		$products = array();
-		if ( isset( $response['data']['products']['edges'] ) && is_array( $response['data']['products']['edges'] ) ) {
-			foreach ( $response['data']['products']['edges'] as $edge ) {
-				$node       = $edge['node'];
-				$products[] = array(
-					'id'       => $node['id'],
-					'title'    => $node['title'],
-					'handle'   => $node['handle'],
-					'image'    => isset( $node['featuredImage']['url'] ) ? $node['featuredImage']['url'] : '',
-					'price'    => isset( $node['priceRangeV2']['minVariantPrice']['amount'] ) ? $node['priceRangeV2']['minVariantPrice']['amount'] : '',
-					'currency' => isset( $node['priceRangeV2']['minVariantPrice']['currencyCode'] ) ? $node['priceRangeV2']['minVariantPrice']['currencyCode'] : '',
-				);
-			}
+		foreach ( $edges as $edge ) {
+			$node       = $edge['node'];
+			$products[] = array(
+				'id'       => $node['id'],
+				'title'    => $node['title'],
+				'handle'   => $node['handle'],
+				'image'    => $node['featuredImage']['url'] ?? '',
+				'price'    => $node[ $price_range ]['minVariantPrice']['amount'] ?? '',
+				'currency' => $node[ $price_range ]['minVariantPrice']['currencyCode'] ?? '',
+			);
 		}
 
 		return $products;
@@ -282,19 +401,14 @@ class PRODSHOW_Shopify_API {
 	 * @return array|WP_Error Array of matched collections or WP_Error.
 	 */
 	public function search_collections( $search_term ) {
-		// Exit early if no credentials.
-		if ( empty( $this->shop_url ) || empty( $this->access_token ) ) {
-			return new WP_Error(
-				'missing_credentials',
-				__( 'Shopify API credentials not configured. Please configure them in Settings.', 'products-showcase' )
-			);
+		if ( ! self::is_configured() ) {
+			return self::not_connected_error();
 		}
 
-		// Strip quotes/backslashes so the term can't break Shopify's search syntax;
-		// the term itself is passed as a GraphQL variable, never interpolated.
-		$search_term = trim( str_replace( array( '"', '\\' ), '', $search_term ) );
+		// Note: productsCount is a Count object in API 2025-10+, needs subfield
+		// selection. The Storefront API has no such field.
+		$products_count_field = PRODSHOW_Shopify_Storefront::is_active() ? '' : 'productsCount { count }';
 
-		// Note: productsCount is a Count object in API 2025-10+, needs subfield selection.
 		$query = 'query ProdshowSearchCollections($search: String!) {
 			collections(first: 10, query: $search) {
 				edges {
@@ -305,40 +419,79 @@ class PRODSHOW_Shopify_API {
 						image {
 							url(transform: {maxWidth: 50, maxHeight: 50})
 						}
-						productsCount {
-							count
-						}
+						' . $products_count_field . '
 					}
 				}
 			}
 		}';
 
-		$response = $this->execute_graphql_query( $query, array( 'search' => 'title:*' . $search_term . '*' ) );
+		$edges = $this->run_search( 'collections', $query, $search_term );
 
-		if ( is_wp_error( $response ) ) {
-			return $response;
+		if ( is_wp_error( $edges ) ) {
+			return $edges;
 		}
 
 		$collections = array();
-		if ( isset( $response['data']['collections']['edges'] ) && is_array( $response['data']['collections']['edges'] ) ) {
-			foreach ( $response['data']['collections']['edges'] as $edge ) {
-				$node          = $edge['node'];
-				// In API 2025-10+, productsCount is a Count object with a 'count' field
-				$products_count = isset( $node['productsCount']['count'] ) 
-					? $node['productsCount']['count'] 
-					: ( isset( $node['productsCount'] ) ? $node['productsCount'] : 0 );
-				
-				$collections[] = array(
-					'id'            => $node['id'],
-					'title'         => $node['title'],
-					'handle'        => $node['handle'],
-					'image'         => isset( $node['image']['url'] ) ? $node['image']['url'] : '',
-					'productsCount' => $products_count,
-				);
+		foreach ( $edges as $edge ) {
+			$node       = $edge['node'];
+			$collection = array(
+				'id'     => $node['id'],
+				'title'  => $node['title'],
+				'handle' => $node['handle'],
+				'image'  => $node['image']['url'] ?? '',
+			);
+
+			if ( isset( $node['productsCount']['count'] ) ) {
+				$collection['productsCount'] = $node['productsCount']['count'];
 			}
+
+			$collections[] = $collection;
 		}
 
 		return $collections;
+	}
+
+	/**
+	 * Search products or collections by title
+	 *
+	 * The search text is always passed as a GraphQL variable, never
+	 * interpolated into the query.
+	 *
+	 * @param string $type        Result field: 'products' or 'collections'.
+	 * @param string $query       GraphQL query with a $search variable.
+	 * @param string $search_term Text typed by the user.
+	 * @return array|WP_Error Result edges or WP_Error.
+	 */
+	private function run_search( $type, $query, $search_term ) {
+		if ( PRODSHOW_Shopify_Storefront::is_active() ) {
+			// The Storefront API only matches the beginning of a word, and
+			// punctuation has a meaning in its search syntax. Only apostrophes
+			// inside a word are kept. When no title matches, the second search
+			// is looser and also looks at the other fields.
+			$title    = trim( (string) preg_replace( "/(?<![\p{L}\p{N}])['’]|['’](?![\p{L}\p{N}])|[^\p{L}\p{M}\p{N}'’]+/u", ' ', strtolower( $search_term ) ) );
+			$searches = '' === $title ? array() : array( 'title:' . $title . '*', str_replace( array( "'", '’' ), ' ', $title ) . '*' );
+		} else {
+			// Strip quotes/backslashes so the term can't break Shopify's search syntax.
+			$searches = array( 'title:*' . trim( str_replace( array( '"', '\\' ), '', $search_term ) ) . '*' );
+		}
+
+		$edges = array();
+
+		foreach ( $searches as $search ) {
+			$response = $this->execute_graphql_query( $query, array( 'search' => $search ) );
+
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+
+			$edges = $response['data'][ $type ]['edges'] ?? array();
+
+			if ( ! empty( $edges ) ) {
+				break;
+			}
+		}
+
+		return $edges;
 	}
 
 	/**
@@ -368,7 +521,7 @@ class PRODSHOW_Shopify_API {
 		// Fetch from API. The id is passed as a GraphQL variable, never
 		// interpolated into the query string.
 		$query = 'query ProdshowGetProduct($id: ID!) {
-			product(id: $id) {' . self::PRODUCT_FIELDS . '
+			product(id: $id) {' . self::product_fields() . '
 			}
 		}';
 
@@ -433,7 +586,9 @@ class PRODSHOW_Shopify_API {
 			}
 		}
 
-		foreach ( array_chunk( $missing, self::BATCH_SIZE ) as $chunk ) {
+		$batch_size = PRODSHOW_Shopify_Storefront::is_active() ? PRODSHOW_Shopify_Storefront::BATCH_SIZE : self::BATCH_SIZE;
+
+		foreach ( array_chunk( $missing, $batch_size ) as $chunk ) {
 			$fetched = $this->fetch_products_batch( $chunk );
 
 			if ( false === $fetched ) {
@@ -468,6 +623,27 @@ class PRODSHOW_Shopify_API {
 	}
 
 	/**
+	 * GraphQL selection for a product, for the API behind the active connection
+	 *
+	 * @return string
+	 */
+	private static function product_fields() {
+		return PRODSHOW_Shopify_Storefront::is_active() ? PRODSHOW_Shopify_Storefront::product_fields() : self::PRODUCT_FIELDS;
+	}
+
+	/**
+	 * Error returned while no store is connected
+	 *
+	 * @return WP_Error
+	 */
+	private static function not_connected_error() {
+		return new WP_Error(
+			'missing_credentials',
+			__( 'No Shopify store is connected yet. Connect one on the Shopify Products settings page.', 'products-showcase' )
+		);
+	}
+
+	/**
 	 * Fetch one batch of products via nodes()
 	 *
 	 * @param string[] $gids Product gids.
@@ -476,7 +652,7 @@ class PRODSHOW_Shopify_API {
 	private function fetch_products_batch( $gids ) {
 		$query = 'query ProdshowGetProducts($ids: [ID!]!) {
 			nodes(ids: $ids) {
-				... on Product {' . self::PRODUCT_FIELDS . '
+				... on Product {' . self::product_fields() . '
 				}
 			}
 		}';
@@ -511,6 +687,10 @@ class PRODSHOW_Shopify_API {
 	 * @return array Normalized product data.
 	 */
 	private function normalize_product( $product_data ) {
+		if ( PRODSHOW_Shopify_Storefront::is_active() ) {
+			$product_data = PRODSHOW_Shopify_Storefront::to_admin_product( $product_data );
+		}
+
 		$result = array(
 			'id'                    => $product_data['id'] ?? '',
 			'title'                 => $product_data['title'] ?? '',
@@ -537,6 +717,8 @@ class PRODSHOW_Shopify_API {
 						'id'          => $edge['node']['id'] ?? '',
 						'originalSrc' => $edge['node']['url'] ?? '',
 						'altText'     => $edge['node']['altText'] ?? '',
+						'width'       => $edge['node']['width'] ?? 0,
+						'height'      => $edge['node']['height'] ?? 0,
 					),
 				);
 			}
@@ -609,69 +791,13 @@ class PRODSHOW_Shopify_API {
 			return $cached_data;
 		}
 
-		// Lighter selection than PRODUCT_FIELDS (fewer images/variants) so a
-		// full collection page stays within Shopify's per-query cost limit.
+		$fields = PRODSHOW_Shopify_Storefront::is_active() ? PRODSHOW_Shopify_Storefront::product_fields( 5, 20 ) : self::COLLECTION_PRODUCT_FIELDS;
+
 		$query = 'query ProdshowGetCollectionProducts($id: ID!, $first: Int!) {
 			collection(id: $id) {
 				products(first: $first) {
 					edges {
-						node {
-							id
-							title
-							handle
-							description
-							productType
-							hasOutOfStockVariants
-							status
-							priceRangeV2 {
-								minVariantPrice {
-									amount
-									currencyCode
-								}
-							}
-							images(first: 5) {
-								edges {
-									node {
-										id
-										url
-										altText
-									}
-								}
-							}
-							options {
-								id
-								name
-								values
-								optionValues {
-									swatch {
-										color
-										image {
-											alt
-											image {
-												url
-											}
-										}
-									}
-								}
-							}
-							variants(first: 20) {
-								edges {
-									node {
-										id
-										title
-										price
-										compareAtPrice
-										image {
-											url
-											altText
-										}
-										selectedOptions {
-											name
-											value
-										}
-									}
-								}
-							}
+						node {' . $fields . '
 						}
 					}
 				}
@@ -841,7 +967,7 @@ class PRODSHOW_Shopify_API {
 	}
 
 	/**
-	 * Execute a GraphQL query against the Shopify Admin API
+	 * Execute a GraphQL query against the connected store
 	 *
 	 * @param string $query     The GraphQL query to execute.
 	 * @param array  $variables Optional GraphQL variables. Dynamic values must
@@ -850,9 +976,8 @@ class PRODSHOW_Shopify_API {
 	 * @return array|WP_Error The response data or WP_Error on failure.
 	 */
 	private function execute_graphql_query( $query, $variables = array() ) {
-		// Validate credentials first
-		if ( empty( $this->shop_url ) || empty( $this->access_token ) ) {
-			return new WP_Error( 'missing_credentials', __( 'Shopify API credentials not configured', 'products-showcase' ) );
+		if ( ! self::is_configured() ) {
+			return self::not_connected_error();
 		}
 
 		$payload = array( 'query' => $query );
@@ -860,7 +985,7 @@ class PRODSHOW_Shopify_API {
 			$payload['variables'] = $variables;
 		}
 
-		$response = PRODSHOW_Shopify_Token::admin_request( $payload );
+		$response = self::send_request( $payload );
 
 		if ( is_wp_error( $response ) ) {
 			return $response;

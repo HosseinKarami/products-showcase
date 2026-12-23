@@ -2,7 +2,7 @@
 
 A powerful WordPress plugin that displays Shopify products and collections in beautiful, responsive carousels using **native Gutenberg blocks**.
 
-![Version](https://img.shields.io/badge/version-1.6.2-blue.svg)
+![Version](https://img.shields.io/badge/version-1.7.0-blue.svg)
 ![WordPress](https://img.shields.io/badge/wordpress-6.3%2B-blue.svg)
 ![PHP](https://img.shields.io/badge/php-7.4%2B-purple.svg)
 ![License](https://img.shields.io/badge/license-GPLv2-green.svg)
@@ -11,13 +11,15 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 
 ## ✨ Features
 
+- **🔌 Quick Connect** - Connect a public store with only its address, no Shopify app needed
 - **🎨 Native Gutenberg Block** - Built with React, zero external dependencies
 - **🎠 Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla
 - **🔲 Grid Layout** - Responsive product grid with a 2-6 column control
 - **🎯 Smart Product Display** - Show individual products or entire collections
 - **🌈 Color Swatches** - Visual product color options with hover effects  
 - **📱 Fully Responsive** - Optimized for all screen sizes
-- **⚡ Performance Optimized** - Smart caching and lazy loading
+- **⚡ Performance Optimized** - Smart caching, lazy loading and images sized for the card
+- **💱 Prices in Any Currency** - Formatted for the site's language, with the right decimals
 - **🔍 Live Search** - Real-time product/collection search in block editor
 - **🏷️ Sale Badges** - Automatic sale badge and struck-through compare-at prices
 - **🔧 Customizable** - Control product limits and display options
@@ -28,15 +30,15 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 - WordPress 6.3 or higher
 - PHP 7.4 or higher
 - Node.js 18+ and npm 8+ (for development)
-- A Shopify store with Admin API access
+- A Shopify store (password-protected stores also need a Shopify app)
 
 ## 🌐 External Services
 
-This plugin relies on the **Shopify Admin API** (a third-party external service) to function. The plugin connects to your Shopify store's GraphQL API to retrieve product and collection information for display on your WordPress website.
+This plugin relies on **Shopify's APIs** (a third-party external service) to function. Quick Connect uses the public **Storefront API**, and a connection with a Shopify app uses the **Admin API**. The plugin connects to your Shopify store's GraphQL API to retrieve product and collection information for display on your WordPress website.
 
 ### What is the service and what is it used for?
 
-**Service Name**: Shopify Admin API (GraphQL endpoint)  
+**Service Name**: Shopify Storefront API or Shopify Admin API (GraphQL endpoints)  
 **Service Provider**: Shopify Inc.  
 **Purpose**: To fetch product and collection data from your Shopify store for display on your WordPress site
 
@@ -50,16 +52,16 @@ The Shopify API is the core service that provides all product information includ
 ### What data is sent and when?
 
 **Data Transmitted to Shopify**:
-1. **Shopify Store URL** - Your store's domain (e.g., `your-store.myshopify.com`) configured in plugin settings
-2. **OAuth Credentials** - Client ID and Client Secret are used when you connect your store and when the plugin renews its access token
-3. **Admin API Access Token** - Obtained automatically via OAuth, renewed automatically when it expires, and used for all subsequent API requests
+1. **Shopify Store URL** - Your store's domain (e.g., `your-store.myshopify.com`) configured in plugin settings. If you enter your own domain, the plugin asks that website (`/meta.json`) for its myshopify.com address
+2. **OAuth Credentials** (Shopify app only) - Client ID and Client Secret are used when you connect your store and when the plugin renews its access token
+3. **Admin API Access Token** (Shopify app only) - Obtained automatically via OAuth, renewed automatically when it expires, and used for all subsequent API requests
 4. **GraphQL Queries** - Specific queries requesting product and collection data
 
 **When Data is Transmitted**:
 * **In WordPress Admin**: When you search for products or collections while editing content in the block editor
 * **On Frontend**: When your website displays products to visitors (first view only, then cached)
 * **During Testing**: When you test your API connection in the plugin settings page
-* **Weekly in the Background**: To keep the connection active on sites that rarely request product data
+* **Weekly in the Background** (Shopify app only): To keep the connection active on sites that rarely request product data
 * **Manual Cache Clear**: When you manually clear cached product data from the settings page
 
 **Important**: The plugin includes smart caching (default: 1 hour) to minimize API requests. After the initial data fetch, subsequent page loads use cached data and do NOT make additional API calls until the cache expires.
@@ -67,10 +69,10 @@ The Shopify API is the core service that provides all product information includ
 ### Privacy and Data Protection
 
 **No Visitor Data Transmitted**: This plugin does NOT send any personal information about your WordPress site visitors to Shopify. The only data transmitted is:
-* Your store's administrative credentials (configured by you)
+* Your store address, and your app credentials if you use a Shopify app (configured by you)
 * Product search queries (initiated by site administrators)
 
-**Server-Side Only**: All API requests are made server-side from your WordPress installation. No client-side (browser) connections to Shopify are made.
+**Server-Side Only**: All API requests are made server-side from your WordPress installation. Visitors' browsers load the product images directly from Shopify's CDN.
 
 **Data Storage**: Product information retrieved from Shopify is cached locally in your WordPress database. No data is sent back to Shopify.
 
@@ -81,10 +83,13 @@ By using this plugin, you are subject to Shopify's terms of service and privacy 
 * [Shopify Terms of Service](https://www.shopify.com/legal/terms)
 * [Shopify Privacy Policy](https://www.shopify.com/legal/privacy)
 * [Shopify API Terms](https://www.shopify.com/legal/api-terms)
-* [API Documentation](https://shopify.dev/api/admin-graphql)
+* API documentation: [Storefront API](https://shopify.dev/docs/api/storefront), [Admin API](https://shopify.dev/docs/api/admin-graphql)
 
-**API Endpoint Format**: `https://{your-store}.myshopify.com/admin/api/2025-10/graphql.json`  
-(The API version `2025-10` may be updated in future plugin releases to maintain compatibility)
+**API Endpoint Format**:
+- Quick Connect: `https://{your-store}.myshopify.com/api/2026-07/graphql.json`
+- Shopify app: `https://{your-store}.myshopify.com/admin/api/2026-07/graphql.json`
+
+With a Shopify app the plugin detects the latest API version itself. The version for Quick Connect is updated in plugin releases.
 
 > [!NOTE]
 > The domain `shop.example.com` may appear in the plugin as a placeholder fallback when no store is configured. This is a non-functional example domain—you must connect your actual Shopify store on the **Shopify Products** admin page for the plugin to work.
@@ -139,14 +144,26 @@ npm run lint:css
 
 ## ⚙️ Configuration
 
-### 1. Create a Shopify Custom App
+### Quick Connect
+
+1. Go to **Shopify Products** in WordPress admin
+2. Enter your **Store address** (e.g., `your-store.myshopify.com` or `www.your-store.com`)
+3. Click **"Connect"** - done! ✅
+
+This works for every store that is open to the public, and shows the products that are published in its online store.
+
+### Connect with a Shopify App
+
+Use this when your store is password protected, or to show products that are not published in your online store. [INSTALLATION.md](INSTALLATION.md#connect-with-a-shopify-app) describes the same steps in more detail.
+
+#### 1. Create a Shopify Custom App
 
 1. Log in to your **Shopify Admin**
 2. Navigate to **Settings → Apps and sales channels**
 3. Click **"Develop apps"**
 4. Click **"Create an app"** and give it a name (e.g., "WordPress Integration")
 
-### 2. Configure API Access
+#### 2. Configure API Access
 
 1. In your app, go to the **"Configuration"** tab
 2. Under **"Admin API integration"**, click **"Configure"**
@@ -155,19 +172,19 @@ npm run lint:css
 4. Click **"Save"**
 5. **Important**: Under **"Allowed redirection URL(s)"**, add the Redirect URL shown in your WordPress plugin settings
 
-### 3. Get Your Credentials
+#### 3. Get Your Credentials
 
 1. Go to the **"API credentials"** tab in your Shopify app
 2. Copy the **Client ID**
 3. Copy the **Client secret**
 
-### 4. Connect via OAuth (Easy Setup!)
+#### 4. Connect via OAuth
 
-1. Go to **Shopify Products** in WordPress admin
-2. Enter your **Shopify Store URL** (e.g., `your-store.myshopify.com`)
+1. Go to **Shopify Products** in WordPress admin and enter your **Store address**
+2. Open **"Connect with a Shopify app instead"**
 3. Paste your **Client ID**
 4. Paste your **Client Secret**
-5. Click **"Connect to Shopify"**
+5. Click **"Connect with app"**
 6. You'll be redirected to Shopify to authorize the connection
 7. After authorizing, you'll be redirected back to WordPress - done! ✅
 
@@ -325,7 +342,7 @@ Target these classes for styling:
 
 ### Template Overrides
 
-Copy templates to your theme for customization:
+Copy templates to your theme for customization. Copies made before 1.7.0 keep working, but show the old price format and full-size images until you copy `product-card.php` again:
 
 ```
 your-theme/
@@ -385,6 +402,10 @@ products-showcase/
 │
 ├── includes/            # PHP classes
 │   ├── class-shopify-api.php
+│   ├── class-shopify-storefront.php  # Quick Connect
+│   ├── class-shopify-oauth.php
+│   ├── class-shopify-token.php
+│   ├── class-product-display.php     # Prices and image sizes
 │   ├── class-shopify-block.php
 │   ├── class-rest-api.php
 │   ├── class-admin-settings.php
@@ -453,6 +474,11 @@ add_filter('prodshow_filter_products', function($products, $attributes) {
     // Filter products array
     return $products;
 }, 10, 2);
+
+// Change how a price is written. The template escapes the result
+add_filter('prodshow_formatted_price', function($formatted, $amount, $currency) {
+    return $formatted . ' ' . $currency;
+}, 10, 3);
 ```
 
 ### Programmatic Usage
@@ -481,11 +507,15 @@ $products = $shopify_api->fetch_collection_products('gid://shopify/Collection/78
 1. **Check the connection** on the Shopify Products admin page
 2. **Verify connection** - Green checkmark should appear
 3. **Clear cache** using button in settings
-4. **Check product status** - Draft products are hidden (Active and Archived show)
+4. **Check product status** - Draft products are hidden (Active and Archived show). With Quick Connect, products also have to be published in the online store
+
+### "This store is password protected"
+
+Quick Connect can only read stores that visitors can open. Remove the password in Shopify under **Online Store → Preferences**, or connect with a Shopify app.
 
 ### "Shopify no longer accepts this connection"
 
-Open the Shopify Products admin page and click **Connect to Shopify** again. Common causes:
+Open the Shopify Products admin page and connect again. If the store is open to the public, its address is enough. Common causes with a Shopify app:
 
 1. **The app was uninstalled** in Shopify, or its Client Secret changed
 2. **Another site uses the same Shopify app** - Shopify keeps one active connection per app and store, so give each site (including staging copies) its own app
@@ -501,7 +531,7 @@ Open the Shopify Products admin page and click **Connect to Shopify** again. Com
 ### Search Not Working
 
 1. **Check REST API** - Visit `/wp-json/prodshow-shopify/v1/connection-status`
-2. **Verify API credentials** are correct
+2. **Verify the connection** on the Shopify Products admin page
 3. **Check browser console** for errors
 4. **Test with WordPress REST API Handbook**
 

@@ -48,6 +48,11 @@ if ( ! empty( $product['images']['edges'][1]['node']['originalSrc'] ) ) {
 	$image_alt_2 = $product['images']['edges'][1]['node']['altText'] ?? $image_alt;
 }
 
+// Let the browser pick an image that fits the card instead of the original.
+$image_layout  = ! empty( $has_single_product ) ? 'single' : ( $layout ?? 'carousel' );
+$image_sizes   = PRODSHOW_Product_Display::image_sizes( $image_layout, $grid_columns ?? 3, $card_width ?? 0, $product['images']['edges'][0]['node'] ?? array() );
+$image_sizes_2 = PRODSHOW_Product_Display::image_sizes( $image_layout, $grid_columns ?? 3, $card_width ?? 0, $product['images']['edges'][1]['node'] ?? array() );
+
 // Get price.
 $price     = '0.00';
 $currency  = 'USD';
@@ -56,7 +61,7 @@ if ( ! empty( $product['priceRange']['minVariantPrice']['amount'] ) ) {
 	$currency = $product['priceRange']['minVariantPrice']['currencyCode'] ?? 'USD';
 }
 
-$formatted_price = number_format( floatval( $price ), 2 );
+$formatted_price = PRODSHOW_Product_Display::format_price( $price, $currency );
 
 // Sale detection: a product is on sale when any variant has a compare-at
 // price above its price. The struck-through price is shown only when the
@@ -82,29 +87,7 @@ if ( ! empty( $product['variants']['edges'] ) ) {
 	}
 }
 
-$formatted_compare_at = $compare_at_price > 0 ? number_format( $compare_at_price, 2 ) : '';
-
-// Get currency symbol
-$currency_symbols = array(
-	'USD' => '$',
-	'EUR' => '€',
-	'GBP' => '£',
-	'CAD' => 'CA$',
-	'AUD' => 'A$',
-	'JPY' => '¥',
-	'CNY' => '¥',
-	'INR' => '₹',
-	'BRL' => 'R$',
-	'MXN' => 'MX$',
-	'CHF' => 'CHF',
-	'SEK' => 'kr',
-	'NOK' => 'kr',
-	'DKK' => 'kr',
-	'NZD' => 'NZ$',
-	'SGD' => 'S$',
-	'HKD' => 'HK$',
-);
-$currency_symbol = isset( $currency_symbols[ $currency ] ) ? $currency_symbols[ $currency ] : $currency;
+$formatted_compare_at = $compare_at_price > 0 ? PRODSHOW_Product_Display::format_price( $compare_at_price, $currency ) : '';
 
 // Get color options if they exist and build variant image map.
 $color_option = null;
@@ -154,12 +137,16 @@ if ( $color_option && ! empty( $product['variants']['edges'] ) ) {
 				<span class="prodshow-sale-badge"><?php esc_html_e( 'Sale', 'products-showcase' ); ?></span>
 			<?php endif; ?>
 			<?php if ( $image_url ) : ?>
-				<img src="<?php echo esc_url( $image_url ); ?>" 
+				<img src="<?php echo esc_url( PRODSHOW_Product_Display::resize_image( $image_url, 600 ) ); ?>"
+					 srcset="<?php echo esc_attr( PRODSHOW_Product_Display::image_srcset( $image_url ) ); ?>"
+					 sizes="<?php echo esc_attr( $image_sizes ); ?>"
 					 alt="<?php echo esc_attr( $image_alt ); ?>" 
 					 class="prodshow-product-image prodshow-product-image-primary"
 					 loading="lazy">
 				<?php if ( $image_url_2 && $hover_image ) : ?>
-					<img src="<?php echo esc_url( $image_url_2 ); ?>"
+					<img src="<?php echo esc_url( PRODSHOW_Product_Display::resize_image( $image_url_2, 600 ) ); ?>"
+						 srcset="<?php echo esc_attr( PRODSHOW_Product_Display::image_srcset( $image_url_2 ) ); ?>"
+						 sizes="<?php echo esc_attr( $image_sizes_2 ); ?>"
 						 alt="<?php echo esc_attr( $image_alt_2 ); ?>"
 						 class="prodshow-product-image prodshow-product-image-secondary"
 						 loading="lazy">
@@ -201,7 +188,7 @@ if ( $color_option && ! empty( $product['variants']['edges'] ) ) {
 						if ( $swatch_color || $swatch_image ) :
 							$style = '';
 							if ( $swatch_image ) {
-								$style = 'background-image: url(' . esc_url( $swatch_image ) . ');';
+								$style = 'background-image: url(' . esc_url( PRODSHOW_Product_Display::resize_image( $swatch_image, 100 ) ) . ');';
 							} elseif ( $swatch_color ) {
 								$style = 'background-color: ' . esc_attr( $swatch_color ) . ';';
 							}
@@ -215,7 +202,8 @@ if ( $color_option && ! empty( $product['variants']['edges'] ) ) {
 								  title="<?php echo esc_attr( $color_value ); ?>"
 								  aria-label="<?php echo esc_attr( $color_value ); ?>"
 								  <?php if ( $variant_image_url ) : ?>
-								  data-variant-image="<?php echo esc_attr( $variant_image_url ); ?>"
+								  data-variant-image="<?php echo esc_url( PRODSHOW_Product_Display::resize_image( $variant_image_url, 600 ) ); ?>"
+								  data-variant-srcset="<?php echo esc_attr( PRODSHOW_Product_Display::image_srcset( $variant_image_url ) ); ?>"
 								  data-variant-alt="<?php echo esc_attr( $variant_image_alt ); ?>"
 								  <?php endif; ?>></span>
 						<?php endif; ?>
@@ -231,9 +219,9 @@ if ( $color_option && ! empty( $product['variants']['edges'] ) ) {
 
 			<p class="prodshow-product-price<?php echo $on_sale ? ' prodshow-product-price-on-sale' : ''; ?>">
 				<?php if ( $formatted_compare_at ) : ?>
-					<del class="prodshow-compare-at-price"><?php echo esc_html( $currency_symbol . $formatted_compare_at ); ?></del>
+					<del class="prodshow-compare-at-price"><?php echo esc_html( $formatted_compare_at ); ?></del>
 				<?php endif; ?>
-				<span class="prodshow-current-price"><?php echo esc_html( $currency_symbol . $formatted_price ); ?></span>
+				<span class="prodshow-current-price"><?php echo esc_html( $formatted_price ); ?></span>
 			</p>
 		</div>
 	</div>
