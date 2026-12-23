@@ -254,8 +254,8 @@ class PRODSHOW_Admin_Settings
 		);
 
 		// prodshow_shopify_access_token is deliberately NOT registered here.
-		// It is written only by the OAuth flow (PRODSHOW_Shopify_OAuth) and
-		// cleared by Disconnect. Registering it would let options.php blank
+		// It is written only by PRODSHOW_Shopify_Token (on connect and renewal)
+		// and cleared by Disconnect. Registering it would let options.php blank
 		// it whenever the settings form is saved without the field present.
 
 		// OAuth settings
@@ -927,7 +927,7 @@ class PRODSHOW_Admin_Settings
 			}
 		}
 
-		$status = $this->request_connection_status();
+		$status = $this->request_connection_status($force);
 
 		set_transient($cache_key, $status, $status['success'] ? 15 * MINUTE_IN_SECONDS : 2 * MINUTE_IN_SECONDS);
 
@@ -937,9 +937,10 @@ class PRODSHOW_Admin_Settings
 	/**
 	 * Run the live Shopify connection test
 	 *
+	 * @param bool $force Retry even when an earlier token renewal failed.
 	 * @return array Connection status.
 	 */
-	private function request_connection_status()
+	private function request_connection_status($force = false)
 	{
 		$shop_url = get_option('prodshow_shopify_url');
 		$access_token = get_option('prodshow_shopify_access_token');
@@ -960,25 +961,13 @@ class PRODSHOW_Admin_Settings
 			);
 		}
 
-		$url = "https://{$shop_url}/admin/api/" . PRODSHOW_SHOPIFY_API_VERSION . "/graphql.json";
-
 		$query = '{
 			shop {
 				name
 			}
 		}';
 
-		$response = wp_remote_post(
-			$url,
-			array(
-				'headers' => array(
-					'X-Shopify-Access-Token' => $access_token,
-					'Content-Type' => 'application/json',
-				),
-				'body' => wp_json_encode(array('query' => $query)),
-				'timeout' => 15,
-			)
-		);
+		$response = PRODSHOW_Shopify_Token::admin_request(array('query' => $query), 15, $force);
 
 		if (is_wp_error($response)) {
 			return array(

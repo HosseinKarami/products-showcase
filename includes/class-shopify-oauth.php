@@ -172,8 +172,8 @@ class PRODSHOW_Shopify_OAuth
 			return;
 		}
 
-		// Save the access token
-		update_option('prodshow_shopify_access_token', $result['access_token']);
+		// Save the access token, plus its refresh token and expiry time
+		PRODSHOW_Shopify_Token::store($result);
 
 		// A successful connection is one of the two milestones the review
 		// request waits for (recorded once, first connection only).
@@ -208,45 +208,14 @@ class PRODSHOW_Shopify_OAuth
 			return new WP_Error('missing_credentials', __('Client credentials not found. Please try again.', 'products-showcase'));
 		}
 
-		$token_url = "https://{$shop_url}/admin/oauth/access_token";
-
-		$response = wp_remote_post($token_url, array(
-			'headers' => array(
-				'Content-Type' => 'application/json',
-				'Accept' => 'application/json',
-			),
-			'body' => wp_json_encode(array(
-				'client_id' => $client_id,
-				'client_secret' => $client_secret,
-				'code' => $code,
-			)),
-			'timeout' => 30,
+		// expiring=1 is mandatory for apps created on or after December 1, 2026:
+		// the Admin API rejects non-expiring tokens from those apps.
+		return PRODSHOW_Shopify_Token::request_token($shop_url, array(
+			'client_id' => $client_id,
+			'client_secret' => $client_secret,
+			'code' => $code,
+			'expiring' => '1',
 		));
-
-		if (is_wp_error($response)) {
-			return new WP_Error('request_failed', sprintf(
-				/* translators: %s: Error message */
-				__('Failed to connect to Shopify: %s', 'products-showcase'),
-				$response->get_error_message()
-			));
-		}
-
-		$status_code = wp_remote_retrieve_response_code($response);
-		$body = json_decode(wp_remote_retrieve_body($response), true);
-
-		if ($status_code !== 200) {
-			$error_message = isset($body['error_description']) ? $body['error_description'] : (isset($body['error']) ? $body['error'] : __('Unknown error from Shopify', 'products-showcase'));
-			return new WP_Error('token_error', $error_message);
-		}
-
-		if (empty($body['access_token'])) {
-			return new WP_Error('no_token', __('No access token received from Shopify.', 'products-showcase'));
-		}
-
-		return array(
-			'access_token' => $body['access_token'],
-			'scope' => isset($body['scope']) ? $body['scope'] : '',
-		);
 	}
 
 	/**
@@ -289,7 +258,7 @@ class PRODSHOW_Shopify_OAuth
 		}
 
 		// Clear all Shopify-related options
-		delete_option('prodshow_shopify_access_token');
+		PRODSHOW_Shopify_Token::delete();
 		delete_option('prodshow_shopify_client_id');
 		delete_option('prodshow_shopify_client_secret');
 		delete_option('prodshow_shopify_api_version');
@@ -560,9 +529,9 @@ class PRODSHOW_Shopify_OAuth
 	public static function refresh_api_version()
 	{
 		$shop_url = get_option('prodshow_shopify_url', '');
-		$access_token = get_option('prodshow_shopify_access_token', '');
+		$access_token = PRODSHOW_Shopify_Token::get_access_token();
 
-		if (empty($shop_url) || empty($access_token)) {
+		if (empty($shop_url) || is_wp_error($access_token)) {
 			return false;
 		}
 

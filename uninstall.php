@@ -21,6 +21,9 @@ function prodshow_uninstall_site() {
 		// Connection.
 		'prodshow_shopify_url',
 		'prodshow_shopify_access_token',
+		'prodshow_shopify_token_meta',
+		'prodshow_shopify_needs_reconnect',
+		'prodshow_token_refresh_lock',
 		'prodshow_shopify_client_id',
 		'prodshow_shopify_client_secret',
 		'prodshow_shopify_api_version',
@@ -40,6 +43,8 @@ function prodshow_uninstall_site() {
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
+
+	wp_clear_scheduled_hook( 'prodshow_keep_token_alive' );
 
 	// Delete all plugin transients: cached product/collection data, the
 	// primary-domain cache, the API version check flag, and any pending

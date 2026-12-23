@@ -4,7 +4,7 @@ Donate link: https://buymeacoffee.com/hosseinkarami
 Tags: shopify, ecommerce, products, gutenberg, blocks
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -51,8 +51,8 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 This plugin connects to the **Shopify Admin API** to fetch your product data.
 
 **Service Provider**: Shopify Inc.
-**Data Transmitted**: Store URL, OAuth credentials (one-time), and product queries
-**When**: During setup, when searching products in editor, and when displaying products (cached for 1 hour)
+**Data Transmitted**: Store URL, OAuth credentials (when you connect and when the plugin renews its access), and product queries
+**When**: During setup, when searching products in editor, when displaying products (cached for 1 hour), and once a week in the background to keep the connection active
 
 **Privacy**: All Admin API calls are made server-side and the plugin itself sends no visitor data to Shopify. Product data is cached locally. Note that visitors' browsers load product images directly from Shopify's CDN (cdn.shopify.com), and product links open on your Shopify store, so Shopify may receive standard request data (such as IP address) from visitors in the same way as any embedded image or outbound link.
 
@@ -194,6 +194,10 @@ Currently, the plugin supports one Shopify store per WordPress installation. If 
 
 Click the "Disconnect" button in Shopify Products settings, then reconnect using the OAuth flow with your new credentials. The plugin will automatically obtain a new access token.
 
+= Can I use the same Shopify app on more than one site, such as a staging copy? =
+
+Create a separate Shopify app for each site. Shopify keeps only one active connection per app and store, so connecting a second site with the same app can disconnect the first one. After copying your live site to staging, disconnect the staging copy and connect it with its own app.
+
 = Can I filter out certain products? =
 
 Products set to Draft status in Shopify are hidden automatically. Developers can use the `prodshow_filter_products` filter hook to implement custom product filtering logic, and `prodshow_product_data` to adjust an individual product's data before display. See the GitHub README for all available hooks.
@@ -206,6 +210,10 @@ Products set to Draft status in Shopify are hidden automatically. Developers can
 2. Verify connection shows green checkmark
 3. Clear cache using the button in settings
 4. Ensure products are set to Active in Shopify (Draft products are hidden)
+
+= "Shopify no longer accepts this connection" =
+
+Go to Shopify Products in the WordPress admin and click "Connect to Shopify" again. Your Client ID and Secret are still filled in. This can happen when the app was uninstalled in Shopify, its Client Secret changed, or the store was connected with version 1.6.1 or older using a Shopify app created on or after December 1, 2026.
 
 = Can't Configure Shopify App =
 
@@ -227,6 +235,11 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 8. Carousel and grid on mobile, touch-friendly and responsive
 
 == Changelog ==
+
+= 1.6.2 =
+* Fixed: stores could not connect with a Shopify app created on or after December 1, 2026. Shopify now requires access tokens that expire for these apps, and the plugin requests and renews them automatically
+* New: a notice on the Dashboard and Plugins screens when the store has to be reconnected
+* Improved: the settings page explains why a connection was rejected instead of showing "Unknown error"
 
 = 1.6.1 =
 * New: the plugin now has a home at [prodshowcase.com](https://prodshowcase.com/) - the plugin homepage, help sidebar and admin footer link to it
@@ -318,6 +331,9 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 * Hooks and filters for developers
 
 == Upgrade Notice ==
+
+= 1.6.2 =
+Fixes connecting with Shopify apps created on or after December 1, 2026. If your connection was failing, update and click "Connect to Shopify" again. Stores that already work need no action.
 
 = 1.6.1 =
 Adds links to the new plugin website. No functional changes. Safe upgrade.
