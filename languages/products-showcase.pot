@@ -2,496 +2,501 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Products Showcase – Shopify Integration 1.6.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/products-showcase\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-30T09:18:58+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-23T15:08:47+00:00\n"
+"Project-Id-Version: Products Showcase – Shopify Integration 1.6.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/products-showcase\n"
 "X-Domain: products-showcase\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: products-showcase.php
+#: products-showcase.php:3
 msgid "Products Showcase – Shopify Integration"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: products-showcase.php
-msgid "https://github.com/HosseinKarami/products-showcase"
+#: products-showcase.php:4
+msgid "https://prodshowcase.com/"
 msgstr ""
 
 #. Description of the plugin
-#: products-showcase.php
+#: products-showcase.php:5
 msgid "Display Shopify products and collections in carousels or grids with a native Gutenberg block or shortcode. Sale badges, color swatches, OAuth setup."
 msgstr ""
 
 #. Author of the plugin
-#: products-showcase.php
-#: includes/class-admin-settings.php:1039
+#: products-showcase.php:9
+#: includes/class-admin-settings.php:1071
 msgid "Hossein Karami"
 msgstr ""
 
 #. Author URI of the plugin
-#: products-showcase.php
+#: products-showcase.php:10
 msgid "https://hosseinkarami.com"
 msgstr ""
 
-#: includes/class-admin-settings.php:130
+#: includes/class-admin-settings.php:154
 msgid "Overview"
 msgstr ""
 
-#: includes/class-admin-settings.php:132
+#: includes/class-admin-settings.php:156
 msgid "Products Showcase displays your Shopify products and collections on WordPress using a native Gutenberg block (and a [products_showcase] shortcode) with touch-friendly carousels."
 msgstr ""
 
-#: includes/class-admin-settings.php:133
+#: includes/class-admin-settings.php:157
 msgid "Connect your store in three steps:"
 msgstr ""
 
-#: includes/class-admin-settings.php:135
+#: includes/class-admin-settings.php:159
 msgid "Create an app in the Shopify Dev Dashboard and add the read_products scope."
 msgstr ""
 
 #. translators: %s: redirect URL
-#: includes/class-admin-settings.php:138
+#: includes/class-admin-settings.php:162
 #, php-format
 msgid "Add this Redirect URL to your app: %s"
 msgstr ""
 
-#: includes/class-admin-settings.php:141
+#: includes/class-admin-settings.php:165
 msgid "Paste your Client ID and Secret below, then click \"Connect to Shopify\"."
 msgstr ""
 
-#: includes/class-admin-settings.php:149
+#: includes/class-admin-settings.php:173
 msgid "FAQ"
 msgstr ""
 
-#: includes/class-admin-settings.php:151
+#: includes/class-admin-settings.php:175
 msgid "Where do I find my Client ID and Secret?"
 msgstr ""
 
-#: includes/class-admin-settings.php:152
+#: includes/class-admin-settings.php:176
 msgid "In your Shopify Dev Dashboard app under Settings → Credentials."
 msgstr ""
 
-#: includes/class-admin-settings.php:153
+#: includes/class-admin-settings.php:177
 msgid "How long is product data cached?"
 msgstr ""
 
-#: includes/class-admin-settings.php:154
+#: includes/class-admin-settings.php:178
 msgid "Set the cache duration under General Settings. Lower values mean fresher data but more API calls. Use \"Clear Cache Now\" to refresh immediately."
 msgstr ""
 
-#: includes/class-admin-settings.php:155
+#: includes/class-admin-settings.php:179
 msgid "How do UTM parameters work?"
 msgstr ""
 
-#: includes/class-admin-settings.php:156
+#: includes/class-admin-settings.php:180
 msgid "Any UTM source / medium / campaign you set is appended automatically to every product link, so clicks show up in your store analytics."
 msgstr ""
 
-#: includes/class-admin-settings.php:157
+#: includes/class-admin-settings.php:181
 msgid "Will uninstalling delete my settings?"
 msgstr ""
 
-#: includes/class-admin-settings.php:158
+#: includes/class-admin-settings.php:182
 msgid "Uninstalling removes the plugin options and cached data. Your Shopify store is never modified."
 msgstr ""
 
-#: includes/class-admin-settings.php:165
+#: includes/class-admin-settings.php:189
 #: templates/admin/header.php:36
 msgid "Support"
 msgstr ""
 
-#: includes/class-admin-settings.php:167
+#: includes/class-admin-settings.php:191
 msgid "Found a bug, have a feature request, or need a hand? Here is how to reach us:"
 msgstr ""
 
 #. translators: 1: opening <a>, 2: closing </a>
-#: includes/class-admin-settings.php:171
+#: includes/class-admin-settings.php:195
 #, php-format
 msgid "%1$sReport a bug on GitHub%2$s"
 msgstr ""
 
 #. translators: 1: opening <a>, 2: closing </a>
-#: includes/class-admin-settings.php:177
+#: includes/class-admin-settings.php:201
 #, php-format
 msgid "%1$sContact the author%2$s"
 msgstr ""
 
-#: includes/class-admin-settings.php:186
+#: includes/class-admin-settings.php:210
 msgid "For more information"
 msgstr ""
 
-#: includes/class-admin-settings.php:187
-msgid "Plugin homepage"
+#: includes/class-admin-settings.php:211
+msgid "Plugin website"
 msgstr ""
 
-#: includes/class-admin-settings.php:188
+#: includes/class-admin-settings.php:212
+msgid "WordPress.org listing"
+msgstr ""
+
+#: includes/class-admin-settings.php:213
 msgid "Community forum"
 msgstr ""
 
-#: includes/class-admin-settings.php:189
+#: includes/class-admin-settings.php:214
 msgid "GitHub repository"
 msgstr ""
 
-#: includes/class-admin-settings.php:190
-#: includes/class-admin-settings.php:1044
+#: includes/class-admin-settings.php:215
+#: includes/class-admin-settings.php:1076
 msgid "Contact support"
 msgstr ""
 
-#: includes/class-admin-settings.php:204
+#: includes/class-admin-settings.php:229
+#: includes/class-admin-settings.php:1066
 #: templates/admin/header.php:23
 msgid "Products Showcase"
 msgstr ""
 
-#: includes/class-admin-settings.php:205
+#: includes/class-admin-settings.php:230
 msgid "Shopify Products"
 msgstr ""
 
-#: includes/class-admin-settings.php:359
+#: includes/class-admin-settings.php:398
 msgid "Cache cleared successfully!"
 msgstr ""
 
-#: includes/class-admin-settings.php:369
+#: includes/class-admin-settings.php:408
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: includes/class-admin-settings.php:377
+#: includes/class-admin-settings.php:416
 msgid "🎉 Successfully connected to Shopify! Your store is now linked."
 msgstr ""
 
-#: includes/class-admin-settings.php:385
+#: includes/class-admin-settings.php:424
 msgid "Connection failed: "
 msgstr ""
 
-#: includes/class-admin-settings.php:434
+#: includes/class-admin-settings.php:473
 msgid "Get started"
 msgstr ""
 
-#: includes/class-admin-settings.php:435
+#: includes/class-admin-settings.php:474
 msgid "Quick Start"
 msgstr ""
 
-#: includes/class-admin-settings.php:436
+#: includes/class-admin-settings.php:475
 msgid "Connect your Shopify store in 3 easy steps:"
 msgstr ""
 
-#: includes/class-admin-settings.php:441
+#: includes/class-admin-settings.php:480
 msgid "Create an App in Shopify Dev Dashboard"
 msgstr ""
 
-#: includes/class-admin-settings.php:443
+#: includes/class-admin-settings.php:482
 msgid "Go to Shopify Admin → Settings → Apps and sales channels → Develop apps → Build apps in Dev Dashboard"
 msgstr ""
 
-#: includes/class-admin-settings.php:444
+#: includes/class-admin-settings.php:483
 msgid "Click \"Create app\" → Use \"Start from Dev Dashboard\" section → Enter app name and click \"Create\""
 msgstr ""
 
-#: includes/class-admin-settings.php:448
+#: includes/class-admin-settings.php:487
 msgid "Configure App Version"
 msgstr ""
 
-#: includes/class-admin-settings.php:450
+#: includes/class-admin-settings.php:489
 msgid "In the Versions section, click \"New version\""
 msgstr ""
 
-#: includes/class-admin-settings.php:451
+#: includes/class-admin-settings.php:490
 msgid "In the Access section, add \"read_products\" to Scopes"
 msgstr ""
 
 #. translators: %s: redirect URL
-#: includes/class-admin-settings.php:456
+#: includes/class-admin-settings.php:495
 #, php-format
 msgid "In Redirect URLs, paste: %s"
 msgstr ""
 
-#: includes/class-admin-settings.php:462
+#: includes/class-admin-settings.php:501
 msgid "Click \"Release\" and confirm in the popup"
 msgstr ""
 
-#: includes/class-admin-settings.php:466
+#: includes/class-admin-settings.php:505
 msgid "Install App & Get Credentials"
 msgstr ""
 
-#: includes/class-admin-settings.php:468
+#: includes/class-admin-settings.php:507
 msgid "Go to \"Distribution\" (right sidebar) → Enter your store domain → Generate link and install"
 msgstr ""
 
-#: includes/class-admin-settings.php:469
+#: includes/class-admin-settings.php:508
 msgid "Note: Apps created from a merchant store use \"Custom distribution\" by default — this is correct."
 msgstr ""
 
-#: includes/class-admin-settings.php:470
+#: includes/class-admin-settings.php:509
 msgid "Go to \"Settings\" → Copy Client ID and Secret → Paste them below and click \"Connect to Shopify\""
 msgstr ""
 
-#: includes/class-admin-settings.php:479
+#: includes/class-admin-settings.php:518
 msgid "Watch Video Tutorial"
 msgstr ""
 
-#: includes/class-admin-settings.php:482
+#: includes/class-admin-settings.php:521
 msgid "Shopify Documentation"
 msgstr ""
 
-#: includes/class-admin-settings.php:499
+#: includes/class-admin-settings.php:538
 msgid "Connected to Shopify"
 msgstr ""
 
-#: includes/class-admin-settings.php:500
+#: includes/class-admin-settings.php:539
 msgid "Active"
 msgstr ""
 
-#: includes/class-admin-settings.php:505
+#: includes/class-admin-settings.php:544
 msgid "Store Name:"
 msgstr ""
 
-#: includes/class-admin-settings.php:510
-#: includes/class-admin-settings.php:558
+#: includes/class-admin-settings.php:549
+#: includes/class-admin-settings.php:597
 msgid "Store URL:"
 msgstr ""
 
-#: includes/class-admin-settings.php:514
+#: includes/class-admin-settings.php:553
 msgid "API Version:"
 msgstr ""
 
-#: includes/class-admin-settings.php:521
+#: includes/class-admin-settings.php:560
 msgid "auto-detected"
 msgstr ""
 
-#: includes/class-admin-settings.php:523
+#: includes/class-admin-settings.php:562
 msgid "fallback"
 msgstr ""
 
-#: includes/class-admin-settings.php:526
+#: includes/class-admin-settings.php:565
 msgid "Refresh API Version"
 msgstr ""
 
-#: includes/class-admin-settings.php:533
-#: includes/class-admin-settings.php:562
+#: includes/class-admin-settings.php:572
+#: includes/class-admin-settings.php:601
 msgid "Re-check connection"
 msgstr ""
 
-#: includes/class-admin-settings.php:549
+#: includes/class-admin-settings.php:588
 msgid "Connection Failed"
 msgstr ""
 
-#: includes/class-admin-settings.php:550
+#: includes/class-admin-settings.php:589
 msgid "Error"
 msgstr ""
 
-#: includes/class-admin-settings.php:554
+#: includes/class-admin-settings.php:593
 msgid "Error Message:"
 msgstr ""
 
-#: includes/class-admin-settings.php:575
+#: includes/class-admin-settings.php:614
 msgid "Connection"
 msgstr ""
 
-#: includes/class-admin-settings.php:576
-#: includes/class-admin-settings.php:681
+#: includes/class-admin-settings.php:615
+#: includes/class-admin-settings.php:719
 msgid "Connect to Shopify"
 msgstr ""
 
-#: includes/class-admin-settings.php:577
+#: includes/class-admin-settings.php:616
 msgid "Connect your WordPress site to your Shopify store using secure OAuth authentication. Just enter your app credentials and click connect!"
 msgstr ""
 
-#: includes/class-admin-settings.php:585
+#: includes/class-admin-settings.php:624
 msgid "Connected via OAuth"
 msgstr ""
 
-#: includes/class-admin-settings.php:588
+#: includes/class-admin-settings.php:627
 msgid "Disconnect"
 msgstr ""
 
-#: includes/class-admin-settings.php:602
+#: includes/class-admin-settings.php:640
 msgid "Shopify Store URL"
 msgstr ""
 
-#: includes/class-admin-settings.php:613
+#: includes/class-admin-settings.php:651
 msgid "Your Shopify store URL (without https://). Example: my-store.myshopify.com"
 msgstr ""
 
-#: includes/class-admin-settings.php:620
+#: includes/class-admin-settings.php:658
 msgid "Client ID"
 msgstr ""
 
-#: includes/class-admin-settings.php:632
+#: includes/class-admin-settings.php:670
 msgid "Found in your Shopify Dev Dashboard app under \"Settings\" → \"Credentials\" → \"Client ID\""
 msgstr ""
 
-#: includes/class-admin-settings.php:639
+#: includes/class-admin-settings.php:677
 msgid "Client Secret"
 msgstr ""
 
-#: includes/class-admin-settings.php:651
+#: includes/class-admin-settings.php:689
 msgid "Found in your Shopify Dev Dashboard app under \"Settings\" → \"Credentials\" → \"Secret\""
 msgstr ""
 
-#: includes/class-admin-settings.php:658
+#: includes/class-admin-settings.php:696
 msgid "Redirect URL"
 msgstr ""
 
-#: includes/class-admin-settings.php:663
+#: includes/class-admin-settings.php:701
 msgid "Copy to clipboard"
 msgstr ""
 
-#: includes/class-admin-settings.php:668
+#: includes/class-admin-settings.php:706
 msgid "Copy this URL and paste it in your Shopify app's \"Redirect URLs\" field when creating a new version."
 msgstr ""
 
-#: includes/class-admin-settings.php:693
+#: includes/class-admin-settings.php:731
 msgid "Configuration"
 msgstr ""
 
-#: includes/class-admin-settings.php:694
+#: includes/class-admin-settings.php:732
 msgid "General Settings"
 msgstr ""
 
-#: includes/class-admin-settings.php:695
+#: includes/class-admin-settings.php:733
 msgid "Configure caching and performance options for your Shopify product data."
 msgstr ""
 
-#: includes/class-admin-settings.php:702
+#: includes/class-admin-settings.php:740
 msgid "Cache Duration"
 msgstr ""
 
-#: includes/class-admin-settings.php:709
+#: includes/class-admin-settings.php:747
 msgid "15 Minutes"
 msgstr ""
 
-#: includes/class-admin-settings.php:710
+#: includes/class-admin-settings.php:748
 msgid "30 Minutes"
 msgstr ""
 
-#: includes/class-admin-settings.php:711
+#: includes/class-admin-settings.php:749
 msgid "1 Hour"
 msgstr ""
 
-#: includes/class-admin-settings.php:712
+#: includes/class-admin-settings.php:750
 msgid "2 Hours"
 msgstr ""
 
-#: includes/class-admin-settings.php:713
+#: includes/class-admin-settings.php:751
 msgid "6 Hours"
 msgstr ""
 
-#: includes/class-admin-settings.php:714
+#: includes/class-admin-settings.php:752
 msgid "12 Hours"
 msgstr ""
 
-#: includes/class-admin-settings.php:715
+#: includes/class-admin-settings.php:753
 msgid "24 Hours"
 msgstr ""
 
-#: includes/class-admin-settings.php:729
+#: includes/class-admin-settings.php:767
 msgid "How long to cache product data from Shopify. Lower values = more API calls but fresher data."
 msgstr ""
 
-#: includes/class-admin-settings.php:735
+#: includes/class-admin-settings.php:773
 msgid "Clear Cache"
 msgstr ""
 
-#: includes/class-admin-settings.php:739
+#: includes/class-admin-settings.php:777
 msgid "Clear Cache Now"
 msgstr ""
 
-#: includes/class-admin-settings.php:743
+#: includes/class-admin-settings.php:781
 msgid "Clear cached product data to fetch fresh data from your Shopify store immediately."
 msgstr ""
 
-#: includes/class-admin-settings.php:754
+#: includes/class-admin-settings.php:792
 msgid "Tracking"
 msgstr ""
 
-#: includes/class-admin-settings.php:755
+#: includes/class-admin-settings.php:793
 msgid "UTM Parameters"
 msgstr ""
 
-#: includes/class-admin-settings.php:756
+#: includes/class-admin-settings.php:794
 msgid "Add UTM parameters to track product link clicks in your analytics. These parameters will be automatically appended to all product URLs."
 msgstr ""
 
-#: includes/class-admin-settings.php:763
+#: includes/class-admin-settings.php:801
 msgid "UTM Source"
 msgstr ""
 
-#: includes/class-admin-settings.php:773
+#: includes/class-admin-settings.php:811
 msgid "Identifies which site sent the traffic (e.g., wordpress, blog, website)"
 msgstr ""
 
-#: includes/class-admin-settings.php:780
+#: includes/class-admin-settings.php:818
 msgid "UTM Medium"
 msgstr ""
 
-#: includes/class-admin-settings.php:790
+#: includes/class-admin-settings.php:828
 msgid "Identifies the medium (e.g., referral, cpc, email, social)"
 msgstr ""
 
-#: includes/class-admin-settings.php:797
+#: includes/class-admin-settings.php:835
 msgid "UTM Campaign"
 msgstr ""
 
-#: includes/class-admin-settings.php:807
+#: includes/class-admin-settings.php:845
 msgid "Identifies a specific campaign (e.g., product-showcase, summer-sale)"
 msgstr ""
 
-#: includes/class-admin-settings.php:815
+#: includes/class-admin-settings.php:853
 msgid "Example URL with UTM parameters:"
 msgstr ""
 
-#: includes/class-admin-settings.php:830
+#: includes/class-admin-settings.php:868
 msgid "Current UTM Parameters:"
 msgstr ""
 
-#: includes/class-admin-settings.php:836
+#: includes/class-admin-settings.php:874
 msgid "No UTM parameters are currently set. Fill in the fields above and save to activate tracking."
 msgstr ""
 
-#: includes/class-admin-settings.php:844
+#: includes/class-admin-settings.php:882
 msgid "Save All Settings"
 msgstr ""
 
-#: includes/class-admin-settings.php:912
+#: includes/class-admin-settings.php:951
 msgid "Please configure your Shopify credentials."
 msgstr ""
 
-#: includes/class-admin-settings.php:921
+#: includes/class-admin-settings.php:960
 #: includes/class-rest-api.php:162
 msgid "Shopify store URL cannot be empty."
 msgstr ""
 
-#: includes/class-admin-settings.php:957
+#: includes/class-admin-settings.php:984
 #: includes/class-shopify-oauth.php:142
 #: build/index.js:1
 #: src/edit.js:408
 msgid "Unknown error"
 msgstr ""
 
-#: includes/class-admin-settings.php:970
+#: includes/class-admin-settings.php:997
 msgid "Unable to verify connection."
 msgstr ""
 
-#: includes/class-admin-settings.php:1049
-#: products-showcase.php:192
+#: includes/class-admin-settings.php:1081
+#: products-showcase.php:193
 #: templates/admin/header.php:46
 msgid "Donate"
 msgstr ""
 
-#. translators: 1: author link, 2: support link, 3: donate link
-#: includes/class-admin-settings.php:1054
+#. translators: 1: plugin website link, 2: author link, 3: support link, 4: donate link
+#: includes/class-admin-settings.php:1086
 #, php-format
-msgid "Products Showcase developed by %1$s. Need help? %2$s. Enjoying the plugin? %3$s."
+msgid "%1$s developed by %2$s. Need help? %3$s. Enjoying the plugin? %4$s."
 msgstr ""
 
 #. translators: %s: plugin version number
-#: includes/class-admin-settings.php:1071
+#: includes/class-admin-settings.php:1104
 #, php-format
 msgid "Version %s"
 msgstr ""
@@ -500,60 +505,61 @@ msgstr ""
 msgid "Shopify credentials not configured."
 msgstr ""
 
-#: includes/class-rest-api.php:213
+#: includes/class-rest-api.php:201
 msgid "Unable to connect to Shopify."
 msgstr ""
 
-#: includes/class-rest-api.php:295
+#: includes/class-rest-api.php:283
 msgid "Cache cleared successfully."
 msgstr ""
 
-#: includes/class-review-request.php:191
+#: includes/class-review-request.php:196
 msgid "Enjoying Products Showcase?"
 msgstr ""
 
-#: includes/class-review-request.php:192
+#: includes/class-review-request.php:197
 msgid "Your Shopify products have been live on this site for a while now. If the plugin has been useful, a quick review helps other WordPress + Shopify users find it — and keeps it going."
 msgstr ""
 
-#: includes/class-review-request.php:196
+#: includes/class-review-request.php:201
 msgid "Rate it on WordPress.org"
 msgstr ""
 
-#: includes/class-review-request.php:199
+#: includes/class-review-request.php:204
 msgid "Maybe later"
 msgstr ""
 
-#: includes/class-review-request.php:202
+#: includes/class-review-request.php:207
 msgid "I already did"
 msgstr ""
 
-#: includes/class-shopify-api.php:268
-#: includes/class-shopify-api.php:332
+#: includes/class-shopify-api.php:225
+#: includes/class-shopify-api.php:289
 msgid "Shopify API credentials not configured. Please configure them in Settings."
 msgstr ""
 
-#: includes/class-shopify-api.php:894
+#: includes/class-shopify-api.php:855
+#: includes/class-shopify-token.php:169
 msgid "Shopify API credentials not configured"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-shopify-api.php:926
+#: includes/class-shopify-api.php:875
 #, php-format
 msgid "HTTP Error: %d"
 msgstr ""
 
-#: includes/class-shopify-api.php:936
+#: includes/class-shopify-api.php:885
 msgid "Invalid JSON response from Shopify API"
 msgstr ""
 
-#: includes/class-shopify-api.php:942
+#: includes/class-shopify-api.php:891
 msgid "Unknown GraphQL error"
 msgstr ""
 
 #: includes/class-shopify-oauth.php:63
-#: includes/class-shopify-oauth.php:260
-#: includes/class-shopify-oauth.php:288
+#: includes/class-shopify-oauth.php:229
+#: includes/class-shopify-oauth.php:257
 msgid "Unauthorized access"
 msgstr ""
 
@@ -577,37 +583,57 @@ msgstr ""
 msgid "Client credentials not found. Please try again."
 msgstr ""
 
+#: includes/class-shopify-oauth.php:239
+msgid "API version updated successfully!"
+msgstr ""
+
+#: includes/class-shopify-oauth.php:244
+msgid "Could not detect API version. Please check your connection."
+msgstr ""
+
+#: includes/class-shopify-oauth.php:271
+msgid "Successfully disconnected from Shopify."
+msgstr ""
+
 #. translators: %s: Error message
-#: includes/class-shopify-oauth.php:229
+#: includes/class-shopify-token.php:102
 #, php-format
 msgid "Failed to connect to Shopify: %s"
 msgstr ""
 
-#: includes/class-shopify-oauth.php:238
+#: includes/class-shopify-token.php:113
 msgid "Unknown error from Shopify"
 msgstr ""
 
-#: includes/class-shopify-oauth.php:243
+#: includes/class-shopify-token.php:118
 msgid "No access token received from Shopify."
 msgstr ""
 
-#: includes/class-shopify-oauth.php:270
-msgid "API version updated successfully!"
+#: includes/class-shopify-token.php:282
+msgid "Products Showcase needs to be reconnected to Shopify."
 msgstr ""
 
-#: includes/class-shopify-oauth.php:275
-msgid "Could not detect API version. Please check your connection."
+#: includes/class-shopify-token.php:283
+msgid "Shopify no longer accepts the current connection, so your products may stop showing on this site."
 msgstr ""
 
-#: includes/class-shopify-oauth.php:302
-msgid "Successfully disconnected from Shopify."
+#: includes/class-shopify-token.php:287
+msgid "Reconnect your store"
 msgstr ""
 
-#: products-showcase.php:179
+#: includes/class-shopify-token.php:545
+msgid "Shopify no longer accepts this connection. Go to the Shopify Products settings page and click \"Connect to Shopify\" to reconnect your store."
+msgstr ""
+
+#: includes/class-shopify-token.php:557
+msgid "Could not renew the Shopify connection right now. The plugin will try again automatically."
+msgstr ""
+
+#: products-showcase.php:180
 msgid "Settings"
 msgstr ""
 
-#: products-showcase.php:192
+#: products-showcase.php:193
 msgid "Donate to support Products Showcase"
 msgstr ""
 

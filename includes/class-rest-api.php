@@ -165,25 +165,13 @@ class PRODSHOW_REST_API
 			);
 		}
 
-		$url = "https://{$shop_url}/admin/api/" . PRODSHOW_SHOPIFY_API_VERSION . "/graphql.json";
-
 		$query = '{
 			shop {
 				name
 			}
 		}';
 
-		$response = wp_remote_post(
-			$url,
-			array(
-				'headers' => array(
-					'X-Shopify-Access-Token' => $access_token,
-					'Content-Type' => 'application/json',
-				),
-				'body' => wp_json_encode(array('query' => $query)),
-				'timeout' => 10,
-			)
-		);
+		$response = PRODSHOW_Shopify_Token::admin_request(array('query' => $query), 10);
 
 		if (is_wp_error($response)) {
 			return new WP_REST_Response(

@@ -147,6 +147,15 @@ If you're having trouble configuring your app in the Shopify Dev Dashboard:
 5. Click "Connect to Shopify" and complete the OAuth flow
 6. Look for connection confirmation
 
+### "Shopify no longer accepts this connection"
+
+**Cause**: The app was uninstalled in Shopify, its Client Secret changed, another site connected with the same app, or the store was connected with version 1.6.1 or older using an app created on or after December 1, 2026
+
+**Solution**:
+1. Go to Shopify Products settings
+2. Click "Connect to Shopify" to reconnect
+3. Use a separate Shopify app for each site, including staging copies
+
 ### Autocomplete not working in editor
 
 **Cause**: JavaScript conflict or permissions issue

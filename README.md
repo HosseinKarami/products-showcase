@@ -2,7 +2,7 @@
 
 A powerful WordPress plugin that displays Shopify products and collections in beautiful, responsive carousels using **native Gutenberg blocks**.
 
-![Version](https://img.shields.io/badge/version-1.6.1-blue.svg)
+![Version](https://img.shields.io/badge/version-1.6.2-blue.svg)
 ![WordPress](https://img.shields.io/badge/wordpress-6.3%2B-blue.svg)
 ![PHP](https://img.shields.io/badge/php-7.4%2B-purple.svg)
 ![License](https://img.shields.io/badge/license-GPLv2-green.svg)
@@ -12,7 +12,7 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 ## ✨ Features
 
 - **🎨 Native Gutenberg Block** - Built with React, zero external dependencies
-- **🎠 Beautiful Carousels** - Touch-friendly product carousels powered by Embla
+- **🎠 Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla
 - **🔲 Grid Layout** - Responsive product grid with a 2-6 column control
 - **🎯 Smart Product Display** - Show individual products or entire collections
 - **🌈 Color Swatches** - Visual product color options with hover effects  
@@ -51,14 +51,15 @@ The Shopify API is the core service that provides all product information includ
 
 **Data Transmitted to Shopify**:
 1. **Shopify Store URL** - Your store's domain (e.g., `your-store.myshopify.com`) configured in plugin settings
-2. **OAuth Credentials** - Client ID and Client Secret are used during the one-time OAuth authorization flow
-3. **Admin API Access Token** - Obtained automatically via OAuth and used for all subsequent API requests
+2. **OAuth Credentials** - Client ID and Client Secret are used when you connect your store and when the plugin renews its access token
+3. **Admin API Access Token** - Obtained automatically via OAuth, renewed automatically when it expires, and used for all subsequent API requests
 4. **GraphQL Queries** - Specific queries requesting product and collection data
 
 **When Data is Transmitted**:
 * **In WordPress Admin**: When you search for products or collections while editing content in the block editor
 * **On Frontend**: When your website displays products to visitors (first view only, then cached)
 * **During Testing**: When you test your API connection in the plugin settings page
+* **Weekly in the Background**: To keep the connection active on sites that rarely request product data
 * **Manual Cache Clear**: When you manually clear cached product data from the settings page
 
 **Important**: The plugin includes smart caching (default: 1 hour) to minimize API requests. After the initial data fetch, subsequent page loads use cached data and do NOT make additional API calls until the cache expires.
@@ -482,6 +483,14 @@ $products = $shopify_api->fetch_collection_products('gid://shopify/Collection/78
 3. **Clear cache** using button in settings
 4. **Check product status** - Draft products are hidden (Active and Archived show)
 
+### "Shopify no longer accepts this connection"
+
+Open the Shopify Products admin page and click **Connect to Shopify** again. Common causes:
+
+1. **The app was uninstalled** in Shopify, or its Client Secret changed
+2. **Another site uses the same Shopify app** - Shopify keeps one active connection per app and store, so give each site (including staging copies) its own app
+3. **The store was connected with 1.6.1 or older** using an app created on or after December 1, 2026
+
 ### Block Not Appearing
 
 1. **Rebuild assets**: Run `npm run build`
@@ -543,6 +552,7 @@ This project is licensed under the GPL v2 or later - see the [LICENSE](LICENSE) 
 ## 💖 Credits
 
 - Built with [Embla Carousel](https://www.embla-carousel.com/)
+- Trackpad swipes by [Embla Carousel Wheel Gestures](https://github.com/xiel/embla-carousel-wheel-gestures)
 - Powered by [@wordpress/scripts](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/)
 - Inspired by modern e-commerce UX patterns
 

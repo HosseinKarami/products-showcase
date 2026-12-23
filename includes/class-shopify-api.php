@@ -855,24 +855,12 @@ class PRODSHOW_Shopify_API {
 			return new WP_Error( 'missing_credentials', __( 'Shopify API credentials not configured', 'products-showcase' ) );
 		}
 
-		$url = "https://{$this->shop_url}/admin/api/" . PRODSHOW_SHOPIFY_API_VERSION . "/graphql.json";
-
 		$payload = array( 'query' => $query );
 		if ( ! empty( $variables ) ) {
 			$payload['variables'] = $variables;
 		}
 
-		$response = wp_remote_post(
-			$url,
-			array(
-				'headers' => array(
-					'X-Shopify-Access-Token' => $this->access_token,
-					'Content-Type'           => 'application/json',
-				),
-				'body'    => wp_json_encode( $payload ),
-				'timeout' => 30,
-			)
-		);
+		$response = PRODSHOW_Shopify_Token::admin_request( $payload );
 
 		if ( is_wp_error( $response ) ) {
 			return $response;
