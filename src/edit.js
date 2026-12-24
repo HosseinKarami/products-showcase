@@ -43,6 +43,8 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 		collectionHandle,
 		collectionTitle,
 		productLimit,
+		collectionSort,
+		hideSoldOut,
 		disableGlobalPadding,
 		layout,
 		gridColumns,
@@ -215,6 +217,12 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 						onChange={(value) => setAttributes({ hoverImage: value })}
 						help={__('Swap to the product’s second image when hovering a card', 'products-showcase')}
 					/>
+					<ToggleControl
+						label={__('Hide sold-out products', 'products-showcase')}
+						checked={hideSoldOut}
+						onChange={(value) => setAttributes({ hideSoldOut: value })}
+						help={__('Sold-out products otherwise show a “Sold out” badge', 'products-showcase')}
+					/>
 					{layout !== 'grid' && (
 						<RangeControl
 							label={__('Card width (px)', 'products-showcase')}
@@ -297,6 +305,33 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 									onSelect={handleSelectCollection}
 									selectedId={collectionId}
 									selectedTitle={collectionTitle}
+								/>
+								<SelectControl
+									label={__('Sort by', 'products-showcase')}
+									value={collectionSort}
+									options={[
+										{
+											label: __('Same order as in Shopify', 'products-showcase'),
+											value: 'default',
+										},
+										{
+											label: __('Newest first', 'products-showcase'),
+											value: 'newest',
+										},
+										{
+											label: __('Best selling', 'products-showcase'),
+											value: 'best-selling',
+										},
+										{
+											label: __('Price, low to high', 'products-showcase'),
+											value: 'price-low',
+										},
+										{
+											label: __('Price, high to low', 'products-showcase'),
+											value: 'price-high',
+										},
+									]}
+									onChange={(value) => setAttributes({ collectionSort: value })}
 								/>
 								<RangeControl
 									label={__('Product Limit', 'products-showcase')}

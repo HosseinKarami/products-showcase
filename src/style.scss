@@ -264,8 +264,10 @@
 	background: linear-gradient(135deg, #F5F5F5 0%, #E5E5E5 100%);
 }
 
-/* Sale badge (shown when any variant has a compare-at price above its price) */
-.prodshow-sale-badge {
+/* Sale badge (any variant has a compare-at price above its price) and
+   sold-out badge (no variant can be bought) */
+.prodshow-sale-badge,
+.prodshow-sold-out-badge {
 	position: absolute;
 	top: 0.5rem;
 	left: 0.5rem;
@@ -281,6 +283,10 @@
 	text-transform: uppercase;
 	border-radius: 9999px;
 	pointer-events: none;
+}
+
+.prodshow-sold-out-badge {
+	background-color: #50575e;
 }
 
 .prodshow-product-content {

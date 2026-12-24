@@ -232,7 +232,8 @@ class PRODSHOW_Shopify_Storefront {
 			handle
 			description
 			productType
-			priceRange { minVariantPrice { amount currencyCode } }
+			availableForSale
+			priceRange { minVariantPrice { amount currencyCode } maxVariantPrice { amount currencyCode } }
 			options {
 				id
 				name
