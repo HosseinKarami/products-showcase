@@ -13,6 +13,7 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 
 - **🔌 Quick Connect** - Connect a public store with only its address, no Shopify app needed
 - **🎨 Native Gutenberg Block** - Built with React, zero external dependencies
+- **🧩 Elementor Widget** - Live product search, and Elementor's own color and typography settings
 - **🎠 Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla
 - **🔲 Grid Layout** - Responsive product grid with a 2-6 column control
 - **🎯 Smart Product Display** - Show individual products or entire collections
@@ -21,7 +22,8 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 - **⚡ Performance Optimized** - Smart caching, lazy loading and images sized for the card
 - **💱 Prices in Any Currency** - Formatted for the site's language, with the right decimals
 - **🔍 Live Search** - Real-time product/collection search in block editor
-- **🏷️ Sale Badges** - Automatic sale badge and struck-through compare-at prices
+- **🏷️ Sale and Sold-Out Badges** - Automatic badges and struck-through compare-at prices, with an option to hide sold-out products
+- **↕️ Sorting** - Newest, best-selling, cheapest or most expensive products of a collection first
 - **🔧 Customizable** - Control product limits and display options
 - **🛠️ Modern Development** - Built with @wordpress/scripts and webpack
 
@@ -223,7 +225,10 @@ All settings are in the **block sidebar** (Inspector Controls):
 #### Collection Mode
 - **Search Collection**: Type to find collections
 - Shows collection name and product count
+- **Sort by**: Shopify's order, newest, best selling, or price
 - **Product Limit**: Control how many products to show (1-50)
+
+In both modes, **Display Options → Hide sold-out products** leaves out products that cannot be bought. Otherwise they show a "Sold out" badge.
 
 ### Display Modes
 
@@ -237,9 +242,17 @@ All settings are in the **block sidebar** (Inspector Controls):
 - Product details on right
 - Perfect for featured products
 
+### Using the Elementor Widget
+
+1. Edit a page with Elementor (the free version is enough)
+2. Search for **"Shopify Products"** in the panel and drag the widget to the page
+3. Search for products or a collection
+
+The widget has the same options as the block. Colors and typography are in the **Style** tab, background and spacing in the **Advanced** tab. If Elementor is switched off later, the page shows the same products through the shortcode.
+
 ### Using the Shortcode (Classic Editor & Page Builders)
 
-If you're not using the block editor, you can display the carousel anywhere
+If you're not using the block editor or Elementor, you can display the carousel anywhere
 with the `[products_showcase]` shortcode. It works in the Classic editor,
 text widgets, and most page builders.
 
@@ -271,6 +284,8 @@ the plain number or the full `gid://shopify/...` value; both work.
 | `collection` | Shopify collection ID. Use this **or** `products`. | — |
 | `products` | Comma-separated Shopify product IDs. | — |
 | `limit` | Max products in collection mode (1–50). | `12` |
+| `sort` | Order of a collection: `newest`, `best-selling`, `price-low` or `price-high`. | Shopify's order |
+| `hide_sold_out` | Leave out products that are sold out (`yes`/`no`). | `no` |
 | `layout` | Display layout: `carousel` or `grid`. | `carousel` |
 | `columns` | Desktop column count in grid layout (2–6). | `3` |
 | `title` | Optional heading above the carousel. | — |
@@ -334,6 +349,8 @@ Target these classes for styling:
 .prodshow-product-price { }
 .prodshow-product-swatches { }
 .prodshow-swatch { }
+.prodshow-sale-badge { }
+.prodshow-sold-out-badge { }
 
 /* Single Product Layout */
 .prodshow-single-product { }
@@ -342,7 +359,7 @@ Target these classes for styling:
 
 ### Template Overrides
 
-Copy templates to your theme for customization. Copies made before 1.7.0 keep working, but show the old price format and full-size images until you copy `product-card.php` again:
+Copy templates to your theme for customization. Copies made before 1.7.0 keep working, but do not show the new price format, smaller images and "Sold out" badge until you copy `product-card.php` again:
 
 ```
 your-theme/
@@ -407,6 +424,8 @@ products-showcase/
 │   ├── class-shopify-token.php
 │   ├── class-product-display.php     # Prices and image sizes
 │   ├── class-shopify-block.php
+│   ├── class-elementor.php
+│   ├── elementor/                    # Elementor widget and search control
 │   ├── class-rest-api.php
 │   ├── class-admin-settings.php
 │   ├── class-enqueue-assets.php
@@ -414,6 +433,7 @@ products-showcase/
 │
 ├── assets/              # Static assets
 │   ├── admin/          # Admin CSS/JS
+│   ├── elementor/      # Search control in the Elementor editor
 │   └── css/            # Frontend styles
 │
 └── templates/           # PHP templates

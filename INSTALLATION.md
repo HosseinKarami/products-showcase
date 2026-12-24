@@ -118,6 +118,12 @@ The plugin automatically detects the latest Shopify API version - no manual conf
 4. Select from autocomplete
 5. Set **"Product Limit"** (1-50, default 12)
 
+### Elementor
+
+1. Edit a page with Elementor
+2. Search for **"Shopify Products"** in the panel and drag the widget to the page
+3. Search for products or a collection in the **Content** tab
+
 ### Preview & Publish
 
 1. Click **"Preview"** to see how it looks

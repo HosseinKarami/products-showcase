@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Products Showcase – Shopify Integration
  * Plugin URI: https://prodshowcase.com/
- * Description: Display Shopify products and collections in carousels or grids with a native Gutenberg block or shortcode. Sale badges, color swatches, OAuth setup.
+ * Description: Display Shopify products and collections in carousels or grids with a native Gutenberg block, an Elementor widget or a shortcode. Sale badges, color swatches, setup with only your store address.
  * Version: 1.7.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
