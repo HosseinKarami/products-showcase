@@ -38,6 +38,9 @@ class PRODSHOW_Shopify_Block {
 	 * Register the Shopify Products block
 	 */
 	public function register_block() {
+		// Embla Carousel, bundled locally for WordPress.org compliance.
+		wp_register_script( 'embla-carousel', PRODSHOW_PLUGIN_URL . 'assets/js/vendor/embla-carousel.umd.js', array(), '8.6.0', true );
+
 		// Register the block using block.json from build directory
 		register_block_type(
 			PRODSHOW_PLUGIN_DIR . 'build',
@@ -129,7 +132,7 @@ class PRODSHOW_Shopify_Block {
 		);
 
 		// Don't filter out products in editor preview - show all for testing
-		if ( ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( ! self::is_editor_preview() ) {
 			// Filter out inactive or out-of-stock products (only on frontend)
 			// Note: ARCHIVED products are allowed through since they may still be useful to display
 			$display_products = array_filter(
@@ -168,7 +171,7 @@ class PRODSHOW_Shopify_Block {
 
 		if ( empty( $display_products ) || ! is_array( $display_products ) ) {
 			// Return preview placeholder in editor, nothing on frontend
-			if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			if ( self::is_editor_preview() ) {
 				return $this->render_placeholder_preview( $title, $description, $content_type, $cta_button, $all_sold_out );
 			}
 			return '';
@@ -176,7 +179,7 @@ class PRODSHOW_Shopify_Block {
 
 		// A real frontend render (not an editor preview) is one of the two
 		// milestones the review request waits for.
-		if ( ! is_admin() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && class_exists( 'PRODSHOW_Review_Request' ) ) {
+		if ( ! is_admin() && ! self::is_editor_preview() && class_exists( 'PRODSHOW_Review_Request' ) ) {
 			PRODSHOW_Review_Request::record_first_render();
 		}
 
@@ -325,6 +328,15 @@ class PRODSHOW_Shopify_Block {
 	}
 
 	/**
+	 * Whether the output is a preview in the block editor or in Elementor
+	 *
+	 * @return bool
+	 */
+	private static function is_editor_preview() {
+		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || PRODSHOW_Elementor::is_editor();
+	}
+
+	/**
 	 * Interpret a shortcode attribute as a boolean.
 	 *
 	 * @param string $value Raw attribute value.
@@ -341,14 +353,7 @@ class PRODSHOW_Shopify_Block {
 	 *                                               for the primary-domain lookup.
 	 */
 	private function enqueue_block_assets( $shopify_api = null ) {
-		// Enqueue Embla Carousel (bundled locally for WordPress.org compliance)
-		wp_enqueue_script(
-			'embla-carousel',
-			PRODSHOW_PLUGIN_URL . 'assets/js/vendor/embla-carousel.umd.js',
-			array(),
-			'8.6.0',
-			true
-		);
+		wp_enqueue_script( 'embla-carousel' );
 
 		// When the carousel is rendered as a block, WordPress auto-enqueues the
 		// block stylesheet and view script from the build/ directory. When it is
@@ -554,11 +559,11 @@ class PRODSHOW_Shopify_Block {
 				">
 					<?php
 					if ( $all_sold_out ) {
-						esc_html_e( 'Sold-out products are hidden, so visitors do not see this block', 'products-showcase' );
+						esc_html_e( 'Sold-out products are hidden, so visitors see nothing here', 'products-showcase' );
 					} elseif ( 'products' === $content_type ) {
-						esc_html_e( 'Search and add products in the block settings', 'products-showcase' );
+						esc_html_e( 'Search and add products in the settings panel', 'products-showcase' );
 					} else {
-						esc_html_e( 'Search and select a collection in the block settings', 'products-showcase' );
+						esc_html_e( 'Search and select a collection in the settings panel', 'products-showcase' );
 					}
 					?>
 				</p>

@@ -10,10 +10,29 @@
 import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
 
 /**
- * Initialize product image hover interactions
+ * Find the elements that have not been initialized yet
+ *
+ * @param {Document|HTMLElement} root     - Where to search
+ * @param {string}               selector - CSS selector
+ * @return {HTMLElement[]} New elements
  */
-function initProductHovers() {
-	const productCards = document.querySelectorAll('.prodshow-product-card');
+function takeNew(root, selector) {
+	return Array.from(root.querySelectorAll(selector)).filter(function(element) {
+		if (element.prodshowReady) {
+			return false;
+		}
+		element.prodshowReady = true;
+		return true;
+	});
+}
+
+/**
+ * Initialize product image hover interactions
+ *
+ * @param {Document|HTMLElement} root - Where to search
+ */
+function initProductHovers(root) {
+	const productCards = takeNew(root, '.prodshow-product-card');
 
 	productCards.forEach(function(card) {
 		const imageWrapper = card.querySelector('.prodshow-product-image-wrapper');
@@ -176,42 +195,43 @@ function initCarousel(carouselElement) {
 }
 
 /**
- * Initialize all carousels on the page
- */
-function initAllCarousels() {
-	const carousels = document.querySelectorAll('.prodshow-carousel');
-	
-	if (carousels.length === 0) {
-		return;
-	}
-
-	carousels.forEach(function(carousel) {
-		initCarousel(carousel);
-	});
-}
-
-/**
  * Initialize all functionality
+ *
+ * @param {Document|HTMLElement} root - Where to search
  */
-function initAll() {
-	initAllCarousels();
-	initProductHovers();
+function initAll(root) {
+	takeNew(root, '.prodshow-carousel').forEach(initCarousel);
+	initProductHovers(root);
 }
 
 /**
  * Initialize when DOM is ready
  */
 if (document.readyState === 'loading') {
-	document.addEventListener('DOMContentLoaded', initAll);
+	document.addEventListener('DOMContentLoaded', function() {
+		initAll(document);
+	});
 } else {
 	// DOM is already loaded
-	initAll();
+	initAll(document);
 }
 
 /**
  * Re-initialize on Gutenberg block updates (for editor preview)
  */
 if (typeof wp !== 'undefined' && wp.domReady) {
-	wp.domReady(initAll);
+	wp.domReady(function() {
+		initAll(document);
+	});
 }
 
+/**
+ * Elementor adds widgets later, in its editor and in popups
+ */
+if (window.jQuery) {
+	window.jQuery(window).on('elementor/frontend/init', function() {
+		window.elementorFrontend.hooks.addAction('frontend/element_ready/products-showcase.default', function($widget) {
+			initAll($widget[0]);
+		});
+	});
+}

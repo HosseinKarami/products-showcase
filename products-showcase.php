@@ -6,6 +6,7 @@
  * Version: 1.7.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
+ * Elementor tested up to: 4.4.4
  * Author: Hossein Karami
  * Author URI: https://hosseinkarami.com
  * License: GPL v2 or later
@@ -93,6 +94,7 @@ function prodshow_init() {
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-api.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-product-display.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-block.php';
+	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-elementor.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-graphql-types.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-shopify-oauth.php';
 	require_once PRODSHOW_PLUGIN_DIR . 'includes/class-admin-settings.php';
@@ -105,6 +107,7 @@ function prodshow_init() {
 	new PRODSHOW_Shopify_Storefront();
 	new PRODSHOW_Shopify_API();
 	new PRODSHOW_Shopify_Block();
+	new PRODSHOW_Elementor();
 	new PRODSHOW_Shopify_GraphQL_Types();
 	new PRODSHOW_Shopify_OAuth();
 	new PRODSHOW_Admin_Settings();

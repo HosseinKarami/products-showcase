@@ -63,6 +63,30 @@
 	padding-right: 1rem;
 }
 
+/* In the Elementor widget, spacing comes from Elementor's own settings. Its
+   global link and button styles must not change the buttons. */
+.elementor-widget-products-showcase {
+	.prodshow-shopify-block {
+		padding: 0 !important;
+	}
+
+	.prodshow-container {
+		max-width: none;
+		padding: 0;
+	}
+
+	.prodshow-cta-button {
+		color: #fff;
+	}
+
+	.prodshow-carousel-btn {
+		padding: 0;
+		background: transparent;
+		border: 0;
+		outline-offset: -2px; /* the block has no padding here, and clips */
+	}
+}
+
 /* Header */
 .prodshow-header {
 	display: flex;
