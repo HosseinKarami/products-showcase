@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T18:36:15+00:00\n"
+"POT-Creation-Date: 2026-12-24T15:00:05+00:00\n"
 "Project-Id-Version: Products Showcase – Shopify Integration 1.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/products-showcase\n"
 "X-Domain: products-showcase\n"
@@ -26,17 +26,17 @@ msgstr ""
 
 #. Description of the plugin
 #: products-showcase.php:5
-msgid "Display Shopify products and collections in carousels or grids with a native Gutenberg block or shortcode. Sale badges, color swatches, OAuth setup."
+msgid "Display Shopify products and collections in carousels or grids with a native Gutenberg block, an Elementor widget or a shortcode. Sale badges, color swatches, setup with only your store address."
 msgstr ""
 
 #. Author of the plugin
-#: products-showcase.php:9
+#: products-showcase.php:10
 #: includes/class-admin-settings.php:1014
 msgid "Hossein Karami"
 msgstr ""
 
 #. Author URI of the plugin
-#: products-showcase.php:10
+#: products-showcase.php:11
 msgid "https://hosseinkarami.com"
 msgstr ""
 
@@ -155,6 +155,7 @@ msgid "Products Showcase"
 msgstr ""
 
 #: includes/class-admin-settings.php:223
+#: includes/elementor/class-products-widget.php:39
 msgid "Shopify Products"
 msgstr ""
 
@@ -369,6 +370,7 @@ msgid "The plugin reads your products through your own Shopify app."
 msgstr ""
 
 #: includes/class-admin-settings.php:719
+#: includes/elementor/class-products-widget.php:519
 msgid "Connect your store"
 msgstr ""
 
@@ -499,7 +501,7 @@ msgid "Connect with app"
 msgstr ""
 
 #: includes/class-admin-settings.php:1024
-#: products-showcase.php:196
+#: products-showcase.php:199
 #: templates/admin/header.php:46
 msgid "Donate"
 msgstr ""
@@ -540,26 +542,46 @@ msgstr ""
 msgid "I already did"
 msgstr ""
 
-#: includes/class-shopify-api.php:222
+#: includes/class-shopify-api.php:248
 msgid "Unable to verify connection."
 msgstr ""
 
-#: includes/class-shopify-api.php:642
+#: includes/class-shopify-api.php:668
 msgid "No Shopify store is connected yet. Connect one on the Shopify Products settings page."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-shopify-api.php:1000
+#: includes/class-shopify-api.php:1058
 #, php-format
 msgid "HTTP Error: %d"
 msgstr ""
 
-#: includes/class-shopify-api.php:1010
+#: includes/class-shopify-api.php:1068
 msgid "Invalid JSON response from Shopify API"
 msgstr ""
 
-#: includes/class-shopify-api.php:1016
+#: includes/class-shopify-api.php:1074
 msgid "Unknown GraphQL error"
+msgstr ""
+
+#: includes/class-shopify-block.php:552
+msgid "All products are sold out"
+msgstr ""
+
+#: includes/class-shopify-block.php:552
+msgid "No products selected yet"
+msgstr ""
+
+#: includes/class-shopify-block.php:562
+msgid "Sold-out products are hidden, so visitors see nothing here"
+msgstr ""
+
+#: includes/class-shopify-block.php:564
+msgid "Search and add products in the settings panel"
+msgstr ""
+
+#: includes/class-shopify-block.php:566
+msgid "Search and select a collection in the settings panel"
 msgstr ""
 
 #: includes/class-shopify-oauth.php:63
@@ -575,7 +597,7 @@ msgstr ""
 
 #: includes/class-shopify-oauth.php:146
 #: build/index.js:1
-#: src/edit.js:412
+#: src/edit.js:447
 msgid "Unknown error"
 msgstr ""
 
@@ -616,23 +638,23 @@ msgid "No Shopify store was found at this address. Try the address that ends in 
 msgstr ""
 
 #. translators: %s: Error message
-#: includes/class-shopify-storefront.php:336
+#: includes/class-shopify-storefront.php:337
 #: includes/class-shopify-token.php:102
 #, php-format
 msgid "Failed to connect to Shopify: %s"
 msgstr ""
 
-#: includes/class-shopify-storefront.php:351
+#: includes/class-shopify-storefront.php:352
 msgid "This store is password protected, so its products are not public. Remove the password in Shopify under Online Store → Preferences, or connect with a Shopify app instead."
 msgstr ""
 
 #. translators: %s: Store domain
-#: includes/class-shopify-storefront.php:359
+#: includes/class-shopify-storefront.php:360
 #, php-format
 msgid "There is no Shopify store at %s. Check the address for typing mistakes."
 msgstr ""
 
-#: includes/class-shopify-storefront.php:374
+#: includes/class-shopify-storefront.php:375
 msgid "Shopify is not answering requests for this store right now. Please try again in a minute."
 msgstr ""
 
@@ -653,7 +675,7 @@ msgid "Products Showcase needs to be reconnected to Shopify."
 msgstr ""
 
 #: includes/class-shopify-token.php:306
-msgid "Shopify no longer accepts the current connection, so your products may stop showing on this site."
+msgid "Shopify no longer accepts the current connection, so your products may stop showing on this site. This also happens when another site connects with the same Shopify app, so use a separate app for each site."
 msgstr ""
 
 #: includes/class-shopify-token.php:310
@@ -661,18 +683,250 @@ msgid "Reconnect your store"
 msgstr ""
 
 #: includes/class-shopify-token.php:554
-msgid "Shopify no longer accepts this connection. Go to the Shopify Products settings page to connect your store again."
+msgid "Shopify no longer accepts this connection. This also happens when another site connects with the same Shopify app. Go to the Shopify Products settings page to connect your store again."
 msgstr ""
 
 #: includes/class-shopify-token.php:566
 msgid "Could not renew the Shopify connection right now. The plugin will try again automatically."
 msgstr ""
 
-#: products-showcase.php:183
+#: includes/elementor/class-products-widget.php:108
+msgid "Products"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:113
+#: build/index.js:1
+#: src/edit.js:241
+msgid "Display"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:117
+#: build/index.js:1
+#: src/edit.js:245
+msgid "Individual Products"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:118
+#: build/index.js:1
+#: src/edit.js:249
+msgid "Collection"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:126
+#: build/index.js:1
+#: src/components/ProductSearch.js:55
+msgid "Search Products"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:129
+#: build/index.js:1
+#: src/components/ProductSearch.js:58
+msgid "Type to search products..."
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:137
+msgid "Search Collection"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:140
+#: build/index.js:1
+#: src/components/CollectionSearch.js:81
+msgid "Type to search collections..."
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:148
+#: build/index.js:1
+#: src/edit.js:310
+msgid "Sort by"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:152
+#: build/index.js:1
+#: src/edit.js:314
+msgid "Same order as in Shopify"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:153
+#: build/index.js:1
+#: src/edit.js:318
+msgid "Newest first"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:154
+#: build/index.js:1
+#: src/edit.js:322
+msgid "Best selling"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:155
+#: build/index.js:1
+#: src/edit.js:326
+msgid "Price, low to high"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:156
+#: build/index.js:1
+#: src/edit.js:330
+msgid "Price, high to low"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:165
+#: build/index.js:1
+#: src/edit.js:337
+msgid "Product Limit"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:177
+#: build/index.js:1
+#: src/edit.js:221
+msgid "Hide sold-out products"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:184
+#: includes/elementor/class-products-widget.php:189
+#: build/index.js:1
+#: src/edit.js:183
+msgid "Layout"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:193
+#: build/index.js:1
+#: src/edit.js:187
+msgid "Carousel"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:194
+#: build/index.js:1
+#: src/edit.js:191
+msgid "Grid"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:202
+#: build/index.js:1
+#: src/edit.js:200
+msgid "Columns"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:207
+#: build/index.js:1
+#: src/edit.js:205
+msgid "Columns on desktop. The grid adapts automatically on tablets and phones."
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:215
+#: build/index.js:1
+#: src/edit.js:228
+msgid "Card width (px)"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:219
+msgid "Leave empty for the default responsive size."
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:227
+#: build/index.js:1
+#: src/edit.js:215
+msgid "Show second image on hover"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:236
+#: build/index.js:1
+#: src/edit.js:209
+msgid "Open product links in new tab"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:244
+msgid "Heading and button"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:249
+#: includes/elementor/class-products-widget.php:296
+#: build/index.js:1
+#: src/edit.js:132
+msgid "Title"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:259
+#: includes/elementor/class-products-widget.php:297
+#: build/index.js:1
+#: src/edit.js:138
+msgid "Description"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:269
+#: build/index.js:1
+#: src/edit.js:149
+msgid "Button Text"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:271
+#: build/index.js:1
+#: src/edit.js:154
+msgid "View All Products"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:279
+#: build/index.js:1
+#: src/edit.js:157
+msgid "Button URL"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:298
+msgid "Product name"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:299
+msgid "Price"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:305
+#: includes/elementor/class-products-widget.php:374
+#: build/index.js:1
+#: src/edit.js:370
+#: src/edit.js:391
+msgid "Text"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:325
+#: build/index.js:1
+#: src/edit.js:355
+msgid "Color"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:345
+#: build/index.js:1
+#: src/edit.js:376
+msgid "Button"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:363
+msgid "Normal"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:364
+msgid "Hover"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:383
+#: build/index.js:1
+#: src/edit.js:363
+#: src/edit.js:384
+msgid "Background"
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:516
+msgid "No Shopify store is connected yet."
+msgstr ""
+
+#: includes/elementor/class-products-widget.php:521
+msgid "Ask an administrator to connect the store."
+msgstr ""
+
+#: products-showcase.php:186
 msgid "Settings"
 msgstr ""
 
-#: products-showcase.php:196
+#: products-showcase.php:199
 msgid "Donate to support Products Showcase"
 msgstr ""
 
@@ -692,29 +946,56 @@ msgstr ""
 msgid "Visit Store"
 msgstr ""
 
-#: templates/product-card.php:137
+#. translators: %s: Lowest price of a product, for example "$20.00"
+#: templates/product-card.php:69
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#: templates/product-card.php:145
+msgid "Sold out"
+msgstr ""
+
+#: templates/product-card.php:147
 msgid "Sale"
 msgstr ""
 
-#: build/index.js:1
-#: src/components/ProductSearch.js:55
-msgid "Search Products"
+#. translators: %s: Product title
+#: assets/elementor/editor.js:106
+#, js-format
+msgid "Move %s up"
 msgstr ""
 
+#. translators: %s: Product title
+#: assets/elementor/editor.js:112
+#, js-format
+msgid "Move %s down"
+msgstr ""
+
+#. translators: %s: Product or collection title
+#: assets/elementor/editor.js:124
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: assets/elementor/editor.js:174
 #: build/index.js:1
-#: src/components/ProductSearch.js:58
-msgid "Type to search products..."
+#: src/components/CollectionSearch.js:88
+#: src/components/ProductSearch.js:65
+msgid "Searching..."
+msgstr ""
+
+#: assets/elementor/editor.js:194
+msgid "Nothing found. Try a different search term."
+msgstr ""
+
+#: assets/elementor/editor.js:208
+msgid "The search did not work. Please try again."
 msgstr ""
 
 #: build/index.js:1
 #: src/components/ProductSearch.js:59
 msgid "Search by product name or handle"
-msgstr ""
-
-#: build/index.js:1
-#: src/components/CollectionSearch.js:88
-#: src/components/ProductSearch.js:65
-msgid "Searching..."
 msgstr ""
 
 #: build/index.js:1
@@ -740,11 +1021,6 @@ msgstr ""
 #: build/index.js:1
 #: src/components/CollectionSearch.js:78
 msgid "Search Collections"
-msgstr ""
-
-#: build/index.js:1
-#: src/components/CollectionSearch.js:81
-msgid "Type to search collections..."
 msgstr ""
 
 #: build/index.js:1
@@ -793,250 +1069,148 @@ msgid "Remove"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:128
+#: src/edit.js:130
 msgid "Block Settings"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:130
-msgid "Title"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:133
+#: src/edit.js:135
 msgid "Optional heading for the block"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:136
-msgid "Description"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:140
+#: src/edit.js:142
 msgid "Optional description text"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:144
+#: src/edit.js:146
 msgid "CTA Button"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:147
-msgid "Button Text"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:152
-msgid "View All Products"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:155
-msgid "Button URL"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:164
+#: src/edit.js:166
 msgid "Open in new tab"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:172
+#: src/edit.js:174
 msgid "Disable Global Padding"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:175
+#: src/edit.js:177
 msgid "Stretch the block to the full width. On classic themes it removes the block’s vertical padding instead."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:179
+#: src/edit.js:181
 msgid "Display Options"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:181
-msgid "Layout"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:185
-msgid "Carousel"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:189
-msgid "Grid"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:194
+#: src/edit.js:196
 msgid "Carousel scrolls horizontally; grid wraps products into rows."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:198
-msgid "Columns"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:203
-msgid "Columns on desktop. The grid adapts automatically on tablets and phones."
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:207
-msgid "Open product links in new tab"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:210
+#: src/edit.js:212
 msgid "Applies to the product cards, which link to your Shopify store"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:213
-msgid "Show second image on hover"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:216
+#: src/edit.js:218
 msgid "Swap to the product’s second image when hovering a card"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:220
-msgid "Card width (px)"
+#: src/edit.js:224
+msgid "Sold-out products otherwise show a “Sold out” badge"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:226
+#: src/edit.js:234
 msgid "Product images are square and scale with the card. Leave unset for the default responsive size."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:231
+#: src/edit.js:239
 msgid "Content Type"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:233
-msgid "Display"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:237
-msgid "Individual Products"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:241
-msgid "Collection"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:246
+#: src/edit.js:254
 msgid "Choose whether to display individual products or a collection"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:255
+#: src/edit.js:263
 msgid "Select Products"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:261
-#: src/edit.js:288
+#: src/edit.js:269
+#: src/edit.js:296
 msgid "Could not check the connection to your store. Please reload the page."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:282
+#: src/edit.js:290
 msgid "Select Collection"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:302
-msgid "Product Limit"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:307
+#: src/edit.js:342
 msgid "Number of products to display from the collection"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:320
-msgid "Color"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:328
-#: src/edit.js:349
-msgid "Background"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:335
-#: src/edit.js:356
-msgid "Text"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:341
-msgid "Button"
-msgstr ""
-
-#: build/index.js:1
-#: src/edit.js:363
+#: src/edit.js:398
 msgid "Background (Hover)"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:370
+#: src/edit.js:405
 msgid "Text (Hover)"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:380
+#: src/edit.js:415
 msgid "Checking Shopify connection..."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:385
+#: src/edit.js:420
 msgid "Shopify API Not Connected"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:388
+#: src/edit.js:423
 msgid "Please configure your Shopify credentials in Settings → Products Showcase."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:394
+#: src/edit.js:429
 msgid "Retry Connection"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:404
+#: src/edit.js:439
 msgid "Loading products..."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:410
+#: src/edit.js:445
 msgid "Error loading products"
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:419
+#: src/edit.js:454
 msgid "No products selected. Use the sidebar to search and add products."
 msgstr ""
 
 #: build/index.js:1
-#: src/edit.js:423
+#: src/edit.js:458
 msgid "No collection selected. Use the sidebar to search for a collection."
 msgstr ""
 

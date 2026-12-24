@@ -34,6 +34,10 @@ class PRODSHOW_Shopify_API {
 				amount
 				currencyCode
 			}
+			maxVariantPrice {
+				amount
+				currencyCode
+			}
 		}
 		options {
 			id
@@ -62,6 +66,9 @@ class PRODSHOW_Shopify_API {
 				}
 			}
 		}
+		variantsCount {
+			count
+		}
 		variants(first: 50) {
 			edges {
 				node {
@@ -69,6 +76,7 @@ class PRODSHOW_Shopify_API {
 					title
 					price
 					compareAtPrice
+					availableForSale
 					sku
 					image {
 						url
@@ -96,6 +104,10 @@ class PRODSHOW_Shopify_API {
 		status
 		priceRangeV2 {
 			minVariantPrice {
+				amount
+				currencyCode
+			}
+			maxVariantPrice {
 				amount
 				currencyCode
 			}
@@ -127,6 +139,9 @@ class PRODSHOW_Shopify_API {
 				}
 			}
 		}
+		variantsCount {
+			count
+		}
 		variants(first: 20) {
 			edges {
 				node {
@@ -134,6 +149,7 @@ class PRODSHOW_Shopify_API {
 					title
 					price
 					compareAtPrice
+					availableForSale
 					image {
 						url
 						altText
@@ -145,6 +161,16 @@ class PRODSHOW_Shopify_API {
 				}
 			}
 		}';
+
+	/**
+	 * Orders for collection products: Shopify's sort key, and whether to reverse it.
+	 */
+	const COLLECTION_SORTS = array(
+		'newest'       => array( 'CREATED', true ),
+		'best-selling' => array( 'BEST_SELLING', false ),
+		'price-low'    => array( 'PRICE', false ),
+		'price-high'   => array( 'PRICE', true ),
+	);
 
 	/**
 	 * How many products to request per batched nodes() call.
@@ -698,6 +724,7 @@ class PRODSHOW_Shopify_API {
 			'description'           => $product_data['description'] ?? '',
 			'productType'           => $product_data['productType'] ?? '',
 			'hasOutOfStockVariants' => $product_data['hasOutOfStockVariants'] ?? false,
+			'availableForSale'      => self::is_available( $product_data ),
 			'status'                => $product_data['status'] ?? '',
 			'priceRange'            => $product_data['priceRangeV2'] ?? array(),
 			'options'               => $product_data['options'] ?? array(),
@@ -733,16 +760,17 @@ class PRODSHOW_Shopify_API {
 			foreach ( $product_data['variants']['edges'] as $edge ) {
 				$node    = $edge['node'];
 				$variant = array(
-					'id'              => $node['id'] ?? '',
-					'title'           => $node['title'] ?? '',
-					'price'           => array(
+					'id'               => $node['id'] ?? '',
+					'title'            => $node['title'] ?? '',
+					'price'            => array(
 						'amount'       => $node['price'] ?? '0',
 						'currencyCode' => $variant_currency,
 					),
-					'compareAtPrice'  => null,
-					'sku'             => $node['sku'] ?? '',
-					'image'           => null,
-					'selectedOptions' => $node['selectedOptions'] ?? array(),
+					'compareAtPrice'   => null,
+					'availableForSale' => $node['availableForSale'] ?? true,
+					'sku'              => $node['sku'] ?? '',
+					'image'            => null,
+					'selectedOptions'  => $node['selectedOptions'] ?? array(),
 				);
 
 				if ( ! empty( $node['compareAtPrice'] ) ) {
@@ -767,13 +795,40 @@ class PRODSHOW_Shopify_API {
 	}
 
 	/**
+	 * Whether at least one variant of a product can be bought
+	 *
+	 * @param array $product_data Product node in the Admin API's structure.
+	 * @return bool
+	 */
+	private static function is_available( $product_data ) {
+		// The Storefront API answers this for the whole product.
+		if ( isset( $product_data['availableForSale'] ) ) {
+			return (bool) $product_data['availableForSale'];
+		}
+
+		$variants = $product_data['variants']['edges'] ?? array();
+
+		foreach ( $variants as $edge ) {
+			if ( $edge['node']['availableForSale'] ?? true ) {
+				return true;
+			}
+		}
+
+		// Only the first variants are requested. When there are more, one of
+		// them may still be available.
+		return empty( $variants ) || ( $product_data['variantsCount']['count'] ?? 0 ) > count( $variants );
+	}
+
+	/**
 	 * Fetch collection products from Shopify
 	 *
 	 * @param string $collection_id The Shopify collection ID.
-	 * @param int    $limit Number of products to fetch.
+	 * @param int    $limit         Number of products to fetch.
+	 * @param string $sort          Order, a key of COLLECTION_SORTS. Anything
+	 *                              else keeps the collection's own order.
 	 * @return array Array of products.
 	 */
-	public function fetch_collection_products( $collection_id, $limit = 12 ) {
+	public function fetch_collection_products( $collection_id, $limit = 12, $sort = 'default' ) {
 		if ( empty( $collection_id ) ) {
 			return array();
 		}
@@ -784,7 +839,8 @@ class PRODSHOW_Shopify_API {
 		}
 
 		// Check for cached data.
-		$cache_key   = $this->get_cache_key( 'collection_products_' . md5( $collection_id . $limit ) );
+		$sort_key    = self::COLLECTION_SORTS[ $sort ] ?? null;
+		$cache_key   = $this->get_cache_key( 'collection_products_' . md5( $collection_id . $limit . ( $sort_key ? $sort : '' ) ) );
 		$cached_data = get_transient( $cache_key );
 
 		if ( false !== $cached_data ) {
@@ -793,9 +849,9 @@ class PRODSHOW_Shopify_API {
 
 		$fields = PRODSHOW_Shopify_Storefront::is_active() ? PRODSHOW_Shopify_Storefront::product_fields( 5, 20 ) : self::COLLECTION_PRODUCT_FIELDS;
 
-		$query = 'query ProdshowGetCollectionProducts($id: ID!, $first: Int!) {
+		$query = 'query ProdshowGetCollectionProducts($id: ID!, $first: Int!, $sortKey: ProductCollectionSortKeys, $reverse: Boolean) {
 			collection(id: $id) {
-				products(first: $first) {
+				products(first: $first, sortKey: $sortKey, reverse: $reverse) {
 					edges {
 						node {' . $fields . '
 						}
@@ -807,8 +863,10 @@ class PRODSHOW_Shopify_API {
 		$response = $this->execute_graphql_query(
 			$query,
 			array(
-				'id'    => $collection_id,
-				'first' => absint( $limit ),
+				'id'      => $collection_id,
+				'first'   => absint( $limit ),
+				'sortKey' => $sort_key[0] ?? 'COLLECTION_DEFAULT',
+				'reverse' => $sort_key[1] ?? false,
 			)
 		);
 

@@ -63,6 +63,14 @@ if ( ! empty( $product['priceRange']['minVariantPrice']['amount'] ) ) {
 
 $formatted_price = PRODSHOW_Product_Display::format_price( $price, $currency );
 
+// The variants have different prices: make clear that this is the lowest one.
+if ( floatval( $product['priceRange']['maxVariantPrice']['amount'] ?? 0 ) > floatval( $price ) ) {
+	/* translators: %s: Lowest price of a product, for example "$20.00" */
+	$formatted_price = sprintf( __( 'From %s', 'products-showcase' ), $formatted_price );
+}
+
+$sold_out = ! ( $product['availableForSale'] ?? true );
+
 // Sale detection: a product is on sale when any variant has a compare-at
 // price above its price. The struck-through price is shown only when the
 // discounted variant is the one whose (minimum) price the card displays.
@@ -133,7 +141,9 @@ if ( $color_option && ! empty( $product['variants']['edges'] ) ) {
 	   aria-label="<?php echo esc_attr( $product['title'] ); ?>">
 		
 		<div class="prodshow-product-image-wrapper">
-			<?php if ( $on_sale ) : ?>
+			<?php if ( $sold_out ) : ?>
+				<span class="prodshow-sold-out-badge"><?php esc_html_e( 'Sold out', 'products-showcase' ); ?></span>
+			<?php elseif ( $on_sale ) : ?>
 				<span class="prodshow-sale-badge"><?php esc_html_e( 'Sale', 'products-showcase' ); ?></span>
 			<?php endif; ?>
 			<?php if ( $image_url ) : ?>

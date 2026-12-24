@@ -1,7 +1,7 @@
 === Products Showcase – Shopify Integration ===
 Contributors: hosseinkarami
 Donate link: https://buymeacoffee.com/hosseinkarami
-Tags: shopify, ecommerce, products, gutenberg, blocks
+Tags: shopify, ecommerce, products, gutenberg, elementor
 Requires at least: 6.3
 Tested up to: 7.2
 Stable tag: 1.7.0
@@ -9,7 +9,7 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display Shopify products and collections in beautiful carousels or grids using native Gutenberg blocks.
+Display Shopify products and collections in carousels or grids with a native block, an Elementor widget or a shortcode.
 
 == Description ==
 
@@ -19,6 +19,7 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 
 * **Quick Connect** - Enter your store address to connect. No Shopify app needed when your store is open to the public
 * **Native Gutenberg Block** - Built with React, no jQuery or third-party services on the frontend
+* **Elementor Widget** - Search products in the Elementor panel, with a live preview and Elementor's own color and typography settings
 * **Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla Carousel
 * **Smart Product Display** - Show individual products or entire collections
 * **Color Swatches** - Visual product color options with hover effects
@@ -26,7 +27,8 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 * **Fully Responsive** - Optimized for all screen sizes and devices
 * **Performance Optimized** - Smart caching, lazy loading and images sized for the card
 * **Live Search** - Real-time product/collection search in block editor
-* **Sale Badges** - Automatic sale badge and struck-through compare-at prices
+* **Sale and Sold-Out Badges** - Automatic badges and struck-through compare-at prices, with an option to hide sold-out products
+* **Sorting** - Show the newest, best-selling, cheapest or most expensive products of a collection first
 * **Prices in Any Currency** - Formatted for your site's language, with the right number of decimals
 * **Shopify App Connection** - Secure OAuth connection for password-protected stores and products that are not in your online store
 
@@ -158,13 +160,16 @@ The plugin automatically obtains the access token via secure OAuth and detects t
 
 The block displays as a touch-friendly carousel on mobile and with arrow navigation on desktop, or as a responsive grid (choose Layout → Grid in the block's Display Options and set the desktop column count). Single products get a special two-column featured layout.
 
-**Not using the block editor?** Use the `[products_showcase]` shortcode in the Classic editor, text widgets, or page builders:
+**Using Elementor?** Search for "Shopify Products" in the Elementor panel and drag the widget to your page. It has the same options as the block.
+
+**Using something else?** Use the `[products_showcase]` shortcode in the Classic editor, text widgets, or other page builders:
 
 `[products_showcase collection="123456789"]`
 `[products_showcase products="111,222,333" title="Featured"]`
 `[products_showcase collection="123456789" layout="grid" columns="4"]`
+`[products_showcase collection="123456789" sort="newest" hide_sold_out="yes"]`
 
-Supported attributes: collection, products, limit, layout, columns, title, description, button_text, button_url, button_new_tab, new_tab, hover_image, card_width, disable_padding, and color options. See the [GitHub README](https://github.com/HosseinKarami/products-showcase#using-the-shortcode-classic-editor--page-builders) for the full list.
+Supported attributes: collection, products, limit, sort (newest, best-selling, price-low, price-high), hide_sold_out, layout, columns, title, description, button_text, button_url, button_new_tab, new_tab, hover_image, card_width, disable_padding, and color options. See the [GitHub README](https://github.com/HosseinKarami/products-showcase#using-the-shortcode-classic-editor--page-builders) for the full list.
 
 == Customization ==
 
@@ -198,7 +203,7 @@ Yes! The plugin includes CSS classes that you can target with custom CSS. Advanc
 
 = Can I use this without the block editor (Gutenberg)? =
 
-Yes. Use the `[products_showcase]` shortcode in the Classic editor, a text widget, or a page builder. For example: `[products_showcase collection="123456789"]` or `[products_showcase products="111,222,333"]`. See the Usage section for the supported attributes.
+Yes. Elementor has its own "Shopify Products" widget. Everywhere else, use the `[products_showcase]` shortcode, for example in the Classic editor, a text widget, or another page builder. For example: `[products_showcase collection="123456789"]` or `[products_showcase products="111,222,333"]`. See the Usage section for the supported attributes.
 
 = Does it work with headless WordPress? =
 
@@ -220,6 +225,14 @@ Click the "Disconnect" button in Shopify Products settings, then connect with yo
 
 With Quick Connect there is no app, so any number of sites can show the same store. With an app, create a separate Shopify app for each site. Shopify keeps only one active connection per app and store, so connecting a second site with the same app can disconnect the first one. After copying your live site to staging, disconnect the staging copy and connect it with its own app.
 
+= Does it work with Elementor? =
+
+Yes, with the free version too. Drag the "Shopify Products" widget to your page, search for products or a collection, and style it with Elementor's color and typography settings. If you switch Elementor off later, the products stay on the page.
+
+= Can I hide products that are sold out? =
+
+Yes. Turn on "Hide sold-out products" in the block or widget, or add `hide_sold_out="yes"` to the shortcode. Otherwise they show a "Sold out" badge.
+
 = Can I filter out certain products? =
 
 Products set to Draft status in Shopify are hidden automatically. Developers can use the `prodshow_filter_products` filter hook to implement custom product filtering logic, and `prodshow_product_data` to adjust an individual product's data before display. See the GitHub README for all available hooks.
@@ -239,7 +252,7 @@ Quick Connect can only read stores that visitors can open. Remove the password i
 
 = "Shopify no longer accepts this connection" =
 
-Go to Shopify Products in the WordPress admin and connect again. If your store is open to the public, its address is enough. To keep using your Shopify app, open "Connect with a Shopify app instead" and click "Connect with app". Your Client ID and Secret are still filled in. This can happen when the app was uninstalled in Shopify, its Client Secret changed, or the store was connected with version 1.6.1 or older using a Shopify app created on or after December 1, 2026.
+Go to Shopify Products in the WordPress admin and connect again. If your store is open to the public, its address is enough. To keep using your Shopify app, open "Connect with a Shopify app instead" and click "Connect with app". Your Client ID and Secret are still filled in. This can happen when the app was uninstalled in Shopify, its Client Secret changed, another site connected with the same app, or the store was connected with version 1.6.1 or older using a Shopify app created on or after December 1, 2026.
 
 = Can't Configure Shopify App =
 
@@ -260,12 +273,17 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 7. Settings page: connect your store with only its address
 8. Carousel and grid on mobile, touch-friendly and responsive
 9. Settings page with a connected store, cache and UTM options
+10. Elementor widget with live product search
 
 == Changelog ==
 
 = 1.7.0 =
 * New: Quick Connect. Enter your store address and your products are ready to use, with no Shopify app, credentials or access token. Works for every store that is open to the public
 * New: your own domain works as the store address, not only the myshopify.com one
+* New: Elementor widget "Shopify Products" with live product search, the same options as the block, and Elementor's color and typography settings
+* New: "Sold out" badge on products that cannot be bought, and an option to hide them (`hide_sold_out="yes"` in the shortcode)
+* New: sort a collection by newest, best selling or price (`sort="newest"` in the shortcode)
+* New: products with several prices show "From $20.00" instead of only the lowest price
 * New: `prodshow_formatted_price` filter to change how prices are written
 * Improved: prices follow your site's language and the currency's own rules, for example ¥12,800 instead of ¥12,800.00, and 1.234,50 € on a German site
 * Improved: product images are loaded in the size the card needs instead of the original file, which makes pages with products much lighter
@@ -273,7 +291,7 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 * Improved: saving other settings can no longer affect the connection
 * Fixed: the photo of a color could stay on the card after moving the mouse away from its swatch
 * Fixed: fields on the settings page were wider than the screen on phones
-* Note: if your theme has its own copy of `product-card.php`, it keeps the old price format and image size until you copy the new template
+* Note: if your theme has its own copy of `product-card.php`, it does not show the new price format, smaller images and "Sold out" badge until you copy the new template
 
 = 1.6.2 =
 * Fixed: stores could not connect with a Shopify app created on or after December 1, 2026. Shopify now requires access tokens that expire for these apps, and the plugin requests and renews them automatically
@@ -373,7 +391,7 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 == Upgrade Notice ==
 
 = 1.7.0 =
-Connect a public store with only its address, no Shopify app needed. Prices now follow your site's language and currency, and product images are much lighter. Existing connections keep working without any action.
+Connect a public store with only its address, no Shopify app needed. New Elementor widget, sold-out badges, collection sorting, better prices and lighter images. Existing connections keep working without any action.
 
 = 1.6.2 =
 Fixes connecting with Shopify apps created on or after December 1, 2026. If your connection was failing, update and click "Connect to Shopify" again. Stores that already work need no action.
