@@ -303,7 +303,7 @@ class PRODSHOW_Shopify_Token {
 		<div class="notice notice-error">
 			<p>
 				<strong><?php esc_html_e( 'Products Showcase needs to be reconnected to Shopify.', 'products-showcase' ); ?></strong>
-				<?php esc_html_e( 'Shopify no longer accepts the current connection, so your products may stop showing on this site.', 'products-showcase' ); ?>
+				<?php esc_html_e( 'Shopify no longer accepts the current connection, so your products may stop showing on this site. This also happens when another site connects with the same Shopify app, so use a separate app for each site.', 'products-showcase' ); ?>
 			</p>
 			<p>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=products-showcase' ) ); ?>" class="button button-primary">
@@ -551,7 +551,7 @@ class PRODSHOW_Shopify_Token {
 	private static function reconnect_error() {
 		return new WP_Error(
 			'reconnect_required',
-			__( 'Shopify no longer accepts this connection. Go to the Shopify Products settings page to connect your store again.', 'products-showcase' )
+			__( 'Shopify no longer accepts this connection. This also happens when another site connects with the same Shopify app. Go to the Shopify Products settings page to connect your store again.', 'products-showcase' )
 		);
 	}
 

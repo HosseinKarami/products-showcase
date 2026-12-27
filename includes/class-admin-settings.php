@@ -152,7 +152,7 @@ class PRODSHOW_Admin_Settings
 				'id'      => 'prodshow-overview',
 				'title'   => __('Overview', 'products-showcase'),
 				'content' =>
-					'<p>' . esc_html__('Products Showcase displays your Shopify products and collections on WordPress using a native Gutenberg block (and a [products_showcase] shortcode) with touch-friendly carousels.', 'products-showcase') . '</p>' .
+					'<p>' . esc_html__('Products Showcase displays your Shopify products and collections on WordPress in carousels or grids. Use the "Products Showcase" block, the "Shopify Products" widget in Elementor, or the [products_showcase] shortcode.', 'products-showcase') . '</p>' .
 					'<p><strong>' . esc_html__('Quick Connect', 'products-showcase') . '</strong><br>' .
 					esc_html__('Enter your store address and click "Connect". This shows the products published in your online store and needs no Shopify app.', 'products-showcase') . '</p>' .
 					'<p><strong>' . esc_html__('Shopify app', 'products-showcase') . '</strong><br>' .
@@ -388,7 +388,7 @@ class PRODSHOW_Admin_Settings
 			delete_transient(PRODSHOW_Shopify_Storefront::NOTICE_TRANSIENT);
 
 			if ('connected' === $connected) {
-				$prodshow_notices .= '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Your store is connected. Add the "Shopify Products" block to a page or post to show your products.', 'products-showcase') . '</p></div>';
+				$prodshow_notices .= '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Your store is connected. To show your products, add the "Products Showcase" block to a page or post, or the "Shopify Products" widget in Elementor.', 'products-showcase') . '</p></div>';
 			} elseif ('empty' === $connected) {
 				$prodshow_notices .= '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Your store is connected, but no products are published in its online store yet. Publish products in Shopify to show them here.', 'products-showcase') . '</p></div>';
 			}

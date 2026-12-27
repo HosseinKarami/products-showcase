@@ -1,0 +1,80 @@
+/* Search control for products and collections in the Elementor editor */
+
+.prodshow-picker__results:not(:empty) {
+	max-height: 260px;
+	margin-top: 5px;
+	overflow-y: auto;
+	border: 1px solid var(--e-a-border-color);
+	border-radius: var(--e-a-border-radius);
+}
+
+.prodshow-picker__message {
+	padding: 10px;
+	color: var(--e-a-color-txt-muted);
+	line-height: 1.4;
+}
+
+.prodshow-picker__result,
+.prodshow-picker__item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 6px 8px;
+	color: var(--e-a-color-txt);
+	font-size: 12px;
+	line-height: 1.3;
+	text-align: start;
+}
+
+.prodshow-picker__result {
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+.prodshow-picker__result:hover,
+.prodshow-picker__result:focus {
+	background: var(--e-a-bg-hover);
+}
+
+.prodshow-picker__selected {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.prodshow-picker__item {
+	box-sizing: border-box;
+	margin-top: 5px;
+	background: var(--e-a-bg-hover);
+	border-radius: var(--e-a-border-radius);
+}
+
+.prodshow-picker__image {
+	flex: none;
+	width: 28px;
+	height: 28px;
+	object-fit: cover;
+	border-radius: 3px;
+}
+
+.prodshow-picker__title {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.prodshow-picker__button {
+	flex: none;
+	padding: 4px;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+.prodshow-picker__button:disabled {
+	opacity: 0.3;
+	cursor: default;
+}

@@ -38,6 +38,9 @@ class PRODSHOW_Shopify_Block {
 	 * Register the Shopify Products block
 	 */
 	public function register_block() {
+		// Embla Carousel, bundled locally for WordPress.org compliance.
+		wp_register_script( 'embla-carousel', PRODSHOW_PLUGIN_URL . 'assets/js/vendor/embla-carousel.umd.js', array(), '8.6.0', true );
+
 		// Register the block using block.json from build directory
 		register_block_type(
 			PRODSHOW_PLUGIN_DIR . 'build',
@@ -64,6 +67,7 @@ class PRODSHOW_Shopify_Block {
 		$disable_global_padding = $attributes['disableGlobalPadding'] ?? false;
 		$product_links_new_tab  = $attributes['productLinksNewTab'] ?? true;
 		$hover_image            = $attributes['hoverImage'] ?? true;
+		$hide_sold_out          = $attributes['hideSoldOut'] ?? false;
 		$card_width             = absint( $attributes['cardWidth'] ?? 0 );
 		$cta_button             = $attributes['ctaButton'] ?? array();
 		$colors                 = self::sanitize_colors( $attributes['colors'] ?? array() );
@@ -103,7 +107,13 @@ class PRODSHOW_Shopify_Block {
 			$products = $shopify_api->fetch_products_data( $product_ids );
 		} elseif ( 'collection' === $content_type && ! empty( $collection_id ) ) {
 			// Fetch collection products
-			$collection_products = $shopify_api->fetch_collection_products( $collection_id, $product_limit );
+			// Sold-out products are removed afterwards, so ask for more to fill
+			// their places.
+			$collection_products = $shopify_api->fetch_collection_products(
+				$collection_id,
+				$hide_sold_out ? 50 : $product_limit,
+				$attributes['collectionSort'] ?? 'default'
+			);
 		}
 
 		// Display logic
@@ -122,7 +132,7 @@ class PRODSHOW_Shopify_Block {
 		);
 
 		// Don't filter out products in editor preview - show all for testing
-		if ( ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( ! self::is_editor_preview() ) {
 			// Filter out inactive or out-of-stock products (only on frontend)
 			// Note: ARCHIVED products are allowed through since they may still be useful to display
 			$display_products = array_filter(
@@ -133,6 +143,20 @@ class PRODSHOW_Shopify_Block {
 					return in_array( $status, array( 'ACTIVE', 'ARCHIVED' ), true );
 				}
 			);
+		}
+
+		$all_sold_out = false;
+
+		if ( $hide_sold_out ) {
+			$available = array_filter(
+				$display_products,
+				function( $product ) {
+					return $product['availableForSale'] ?? true;
+				}
+			);
+
+			$all_sold_out     = $display_products && ! $available;
+			$display_products = 'collection' === $content_type ? array_slice( $available, 0, max( 1, absint( $product_limit ) ) ) : $available;
 		}
 
 		/**
@@ -147,15 +171,15 @@ class PRODSHOW_Shopify_Block {
 
 		if ( empty( $display_products ) || ! is_array( $display_products ) ) {
 			// Return preview placeholder in editor, nothing on frontend
-			if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-				return $this->render_placeholder_preview( $title, $description, $content_type, $cta_button );
+			if ( self::is_editor_preview() ) {
+				return $this->render_placeholder_preview( $title, $description, $content_type, $cta_button, $all_sold_out );
 			}
 			return '';
 		}
 
 		// A real frontend render (not an editor preview) is one of the two
 		// milestones the review request waits for.
-		if ( ! is_admin() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && class_exists( 'PRODSHOW_Review_Request' ) ) {
+		if ( ! is_admin() && ! self::is_editor_preview() && class_exists( 'PRODSHOW_Review_Request' ) ) {
 			PRODSHOW_Review_Request::record_first_render();
 		}
 
@@ -194,6 +218,9 @@ class PRODSHOW_Shopify_Block {
 	 *   collection      Shopify collection ID (numeric or full gid).
 	 *   products        Comma-separated Shopify product IDs.
 	 *   limit           Max products to show in collection mode (1-50, default 12).
+	 *   sort            Order of a collection: newest, best-selling, price-low or
+	 *                   price-high (default: the order set in Shopify).
+	 *   hide_sold_out   Leave out products that are sold out (yes/no, default no).
 	 *   title           Optional heading shown above the carousel.
 	 *   description     Optional description shown below the title.
 	 *   button_text     Optional call-to-action button label.
@@ -220,6 +247,8 @@ class PRODSHOW_Shopify_Block {
 				'collection'        => '',
 				'products'          => '',
 				'limit'             => 12,
+				'sort'              => 'default',
+				'hide_sold_out'     => 'no',
 				'layout'            => 'carousel',
 				'columns'           => 3,
 				'title'             => '',
@@ -272,6 +301,8 @@ class PRODSHOW_Shopify_Block {
 			'productList'          => $product_list,
 			'collectionId'         => $collection_id,
 			'productLimit'         => $limit,
+			'collectionSort'       => str_replace( '_', '-', sanitize_key( $atts['sort'] ) ),
+			'hideSoldOut'          => $this->shortcode_bool( $atts['hide_sold_out'] ),
 			'layout'               => sanitize_key( $atts['layout'] ),
 			'gridColumns'          => absint( $atts['columns'] ),
 			'disableGlobalPadding' => $this->shortcode_bool( $atts['disable_padding'] ),
@@ -297,6 +328,15 @@ class PRODSHOW_Shopify_Block {
 	}
 
 	/**
+	 * Whether the output is a preview in the block editor or in Elementor
+	 *
+	 * @return bool
+	 */
+	private static function is_editor_preview() {
+		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || PRODSHOW_Elementor::is_editor();
+	}
+
+	/**
 	 * Interpret a shortcode attribute as a boolean.
 	 *
 	 * @param string $value Raw attribute value.
@@ -313,14 +353,7 @@ class PRODSHOW_Shopify_Block {
 	 *                                               for the primary-domain lookup.
 	 */
 	private function enqueue_block_assets( $shopify_api = null ) {
-		// Enqueue Embla Carousel (bundled locally for WordPress.org compliance)
-		wp_enqueue_script(
-			'embla-carousel',
-			PRODSHOW_PLUGIN_URL . 'assets/js/vendor/embla-carousel.umd.js',
-			array(),
-			'8.6.0',
-			true
-		);
+		wp_enqueue_script( 'embla-carousel' );
 
 		// When the carousel is rendered as a block, WordPress auto-enqueues the
 		// block stylesheet and view script from the build/ directory. When it is
@@ -477,9 +510,10 @@ class PRODSHOW_Shopify_Block {
 	 * @param string $description Block description.
 	 * @param string $content_type Content type (products or collection).
 	 * @param array  $cta_button CTA button data.
+	 * @param bool   $all_sold_out Whether every product is hidden because it is sold out.
 	 * @return string Placeholder HTML.
 	 */
-	private function render_placeholder_preview( $title, $description, $content_type, $cta_button ) {
+	private function render_placeholder_preview( $title, $description, $content_type, $cta_button, $all_sold_out = false ) {
 		$default_title = $title ?: 'Your Product Showcase';
 		$default_desc  = $description ?: 'Add products or a collection to see them displayed here';
 		$cta_text      = $cta_button['title'] ?? 'View All';
@@ -515,7 +549,7 @@ class PRODSHOW_Shopify_Block {
 					margin: 0 0 8px;
 					font-weight: 600;
 				">
-					No products selected yet
+					<?php echo $all_sold_out ? esc_html__( 'All products are sold out', 'products-showcase' ) : esc_html__( 'No products selected yet', 'products-showcase' ); ?>
 				</p>
 				<p style="
 					font-size: 13px;
@@ -523,11 +557,15 @@ class PRODSHOW_Shopify_Block {
 					margin: 0;
 					line-height: 1.5;
 				">
-					<?php if ( 'products' === $content_type ) : ?>
-						Use the sidebar to search and add products →
-					<?php else : ?>
-						Use the sidebar to select a collection →
-					<?php endif; ?>
+					<?php
+					if ( $all_sold_out ) {
+						esc_html_e( 'Sold-out products are hidden, so visitors see nothing here', 'products-showcase' );
+					} elseif ( 'products' === $content_type ) {
+						esc_html_e( 'Search and add products in the settings panel', 'products-showcase' );
+					} else {
+						esc_html_e( 'Search and select a collection in the settings panel', 'products-showcase' );
+					}
+					?>
 				</p>
 			</div>
 
