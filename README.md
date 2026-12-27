@@ -9,6 +9,8 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 
 🌐 **Website:** [prodshowcase.com](https://prodshowcase.com/)
 
+🎬 **Video:** [Show Shopify Products in WordPress](https://youtu.be/UN-ECTGTet0)
+
 ## ✨ Features
 
 - **🔌 Quick Connect** - Connect a public store with only its address, no Shopify app needed

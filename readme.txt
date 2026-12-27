@@ -15,6 +15,8 @@ Display Shopify products and collections in carousels or grids with a native blo
 
 Display your Shopify products on WordPress with beautiful, responsive carousels and grids. Enter your store address, add the block and your products are on the page. A public store needs no Shopify app, no credentials and no access token.
 
+https://youtu.be/UN-ECTGTet0
+
 = Features =
 
 * **Quick Connect** - Enter your store address to connect. No Shopify app needed when your store is open to the public
