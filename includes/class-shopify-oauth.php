@@ -72,14 +72,18 @@ class PRODSHOW_Shopify_OAuth
 			wp_send_json_error(array('message' => __('Please fill in all required fields: Store URL, Client ID, and Client Secret.', 'products-showcase')));
 		}
 
-		// Validate shop URL format
-		$shop_url = $this->sanitize_shop_url($shop_url);
-		if (!$shop_url) {
-			wp_send_json_error(array('message' => __('Invalid Shopify store URL. Please enter a valid URL like "your-store.myshopify.com"', 'products-showcase')));
+		// Shopify's authorization page needs the store's myshopify.com domain
+		$shop_url = PRODSHOW_Shopify_Storefront::resolve_shop_domain($shop_url);
+		if (is_wp_error($shop_url)) {
+			wp_send_json_error(array('message' => $shop_url->get_error_message()));
 		}
 
-		// Save credentials temporarily (will be confirmed after successful OAuth)
-		update_option('prodshow_shopify_url', $shop_url);
+		// Save credentials temporarily (will be confirmed after successful OAuth).
+		// A store connected through Quick Connect keeps showing its products
+		// until then, so its address must not change yet.
+		if (!PRODSHOW_Shopify_Storefront::is_active()) {
+			update_option('prodshow_shopify_url', $shop_url);
+		}
 		update_option('prodshow_shopify_client_id', $client_id);
 		update_option('prodshow_shopify_client_secret', $client_secret);
 
@@ -172,8 +176,11 @@ class PRODSHOW_Shopify_OAuth
 			return;
 		}
 
-		// Save the access token, plus its refresh token and expiry time
+		// Save the access token, plus its refresh token and expiry time.
+		// The app connection replaces Quick Connect.
+		update_option('prodshow_shopify_url', $state_data['shop_url']);
 		PRODSHOW_Shopify_Token::store($result);
+		PRODSHOW_Shopify_Storefront::delete();
 
 		// A successful connection is one of the two milestones the review
 		// request waits for (recorded once, first connection only).
@@ -259,6 +266,7 @@ class PRODSHOW_Shopify_OAuth
 
 		// Clear all Shopify-related options
 		PRODSHOW_Shopify_Token::delete();
+		PRODSHOW_Shopify_Storefront::delete();
 		delete_option('prodshow_shopify_client_id');
 		delete_option('prodshow_shopify_client_secret');
 		delete_option('prodshow_shopify_api_version');
@@ -270,28 +278,6 @@ class PRODSHOW_Shopify_OAuth
 		wp_send_json_success(array(
 			'message' => __('Successfully disconnected from Shopify.', 'products-showcase'),
 		));
-	}
-
-	/**
-	 * Sanitize and validate shop URL
-	 *
-	 * @param string $url The shop URL to sanitize
-	 * @return string|false Sanitized URL or false if invalid
-	 */
-	private function sanitize_shop_url($url)
-	{
-		// Remove protocol if present
-		$url = preg_replace('#^https?://#', '', $url);
-		
-		// Remove trailing slash
-		$url = rtrim($url, '/');
-		
-		// Validate format
-		if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/', $url)) {
-			return false;
-		}
-
-		return $url;
 	}
 
 	/**

@@ -59,6 +59,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 
 	// State for API connection status
 	const [isConnected, setIsConnected] = useState(null);
+	const [connectionMessage, setConnectionMessage] = useState('');
 	const [isCheckingConnection, setIsCheckingConnection] = useState(true);
 
 	// Check API connection on mount
@@ -73,6 +74,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 				path: '/prodshow-shopify/v1/connection-status',
 			});
 			setIsConnected(response.connected);
+			setConnectionMessage(response.message || '');
 		} catch (error) {
 			setIsConnected(false);
 		} finally {
@@ -255,10 +257,11 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					>
 						{isConnected === false && (
 							<Notice status="error" isDismissible={false}>
-								{__(
-									'Shopify API not connected. Please configure your settings.',
-									'products-showcase'
-								)}
+								{connectionMessage ||
+									__(
+										'Could not check the connection to your store. Please reload the page.',
+										'products-showcase'
+									)}
 							</Notice>
 						)}
 						{isConnected && (
@@ -281,10 +284,11 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 					>
 						{isConnected === false && (
 							<Notice status="error" isDismissible={false}>
-								{__(
-									'Shopify API not connected. Please configure your settings.',
-									'products-showcase'
-								)}
+								{connectionMessage ||
+									__(
+										'Could not check the connection to your store. Please reload the page.',
+										'products-showcase'
+									)}
 							</Notice>
 						)}
 						{isConnected && (

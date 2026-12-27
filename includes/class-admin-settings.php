@@ -145,7 +145,6 @@ class PRODSHOW_Admin_Settings
 	 */
 	private function register_help_tabs($screen)
 	{
-		$redirect_uri = PRODSHOW_Shopify_OAuth::get_redirect_uri();
 		$support_url  = self::support_url('help-tab-support');
 
 		$screen->add_help_tab(
@@ -154,16 +153,10 @@ class PRODSHOW_Admin_Settings
 				'title'   => __('Overview', 'products-showcase'),
 				'content' =>
 					'<p>' . esc_html__('Products Showcase displays your Shopify products and collections on WordPress using a native Gutenberg block (and a [products_showcase] shortcode) with touch-friendly carousels.', 'products-showcase') . '</p>' .
-					'<p><strong>' . esc_html__('Connect your store in three steps:', 'products-showcase') . '</strong></p>' .
-					'<ol>' .
-					'<li>' . esc_html__('Create an app in the Shopify Dev Dashboard and add the read_products scope.', 'products-showcase') . '</li>' .
-					'<li>' . sprintf(
-						/* translators: %s: redirect URL */
-						esc_html__('Add this Redirect URL to your app: %s', 'products-showcase'),
-						'<code>' . esc_html($redirect_uri) . '</code>'
-					) . '</li>' .
-					'<li>' . esc_html__('Paste your Client ID and Secret below, then click "Connect to Shopify".', 'products-showcase') . '</li>' .
-					'</ol>',
+					'<p><strong>' . esc_html__('Quick Connect', 'products-showcase') . '</strong><br>' .
+					esc_html__('Enter your store address and click "Connect". This shows the products published in your online store and needs no Shopify app.', 'products-showcase') . '</p>' .
+					'<p><strong>' . esc_html__('Shopify app', 'products-showcase') . '</strong><br>' .
+					esc_html__('Use this for password-protected stores and for products that are not published in your online store. Open "Connect with a Shopify app instead" on this page and follow the steps.', 'products-showcase') . '</p>',
 			)
 		);
 
@@ -241,45 +234,10 @@ class PRODSHOW_Admin_Settings
 	 */
 	public function register_settings()
 	{
-		// Main settings
-		register_setting(
-			'prodshow_settings',
-			'prodshow_shopify_url',
-			array(
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-				'default' => '',
-				'show_in_rest' => false,
-			)
-		);
-
-		// prodshow_shopify_access_token is deliberately NOT registered here.
-		// It is written only by PRODSHOW_Shopify_Token (on connect and renewal)
-		// and cleared by Disconnect. Registering it would let options.php blank
-		// it whenever the settings form is saved without the field present.
-
-		// OAuth settings
-		register_setting(
-			'prodshow_settings',
-			'prodshow_shopify_client_id',
-			array(
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-				'default' => '',
-				'show_in_rest' => false,
-			)
-		);
-
-		register_setting(
-			'prodshow_settings',
-			'prodshow_shopify_client_secret',
-			array(
-				'type' => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
-				'default' => '',
-				'show_in_rest' => false,
-			)
-		);
+		// The connection options (store, credentials, access token) are
+		// deliberately NOT registered here. They are written only while
+		// connecting or disconnecting. Registering them would let options.php
+		// blank them whenever the settings form is saved without the fields.
 
 		register_setting(
 			'prodshow_settings',
@@ -353,6 +311,14 @@ class PRODSHOW_Admin_Settings
 			PRODSHOW_VERSION,
 			true
 		);
+
+		wp_localize_script(
+			'prodshow-admin',
+			'prodshowAdmin',
+			array(
+				'requestFailed' => __('The request did not go through. Please try again.', 'products-showcase'),
+			)
+		);
 	}
 
 	/**
@@ -417,6 +383,17 @@ class PRODSHOW_Admin_Settings
 			}
 		}
 
+		if (isset($_GET['prodshow_connected'])) {
+			$connected = get_transient(PRODSHOW_Shopify_Storefront::NOTICE_TRANSIENT);
+			delete_transient(PRODSHOW_Shopify_Storefront::NOTICE_TRANSIENT);
+
+			if ('connected' === $connected) {
+				$prodshow_notices .= '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Your store is connected. Add the "Shopify Products" block to a page or post to show your products.', 'products-showcase') . '</p></div>';
+			} elseif ('empty' === $connected) {
+				$prodshow_notices .= '<div class="notice notice-warning is-dismissible"><p>' . esc_html__('Your store is connected, but no products are published in its online store yet. Publish products in Shopify to show them here.', 'products-showcase') . '</p></div>';
+			}
+		}
+
 		if (isset($_GET['oauth_error'])) {
 			$error = get_transient('prodshow_oauth_error');
 			if ($error) {
@@ -433,7 +410,8 @@ class PRODSHOW_Admin_Settings
 		}
 
 		$connection_status = $this->test_shopify_connection($force_recheck);
-		$is_oauth_connected = PRODSHOW_Shopify_OAuth::is_connected_via_oauth();
+		$is_connected = $connection_status['success'];
+		$is_quick_connect = PRODSHOW_Shopify_Storefront::is_active();
 
 		$recheck_url = wp_nonce_url(
 			add_query_arg('prodshow_recheck', '1', admin_url('admin.php?page=products-showcase')),
@@ -441,8 +419,8 @@ class PRODSHOW_Admin_Settings
 			'_prodshow_recheck_nonce'
 		);
 
-		// Auto-detect API version if connected but not yet stored
-		if ($connection_status['success']) {
+		// Auto-detect API version if connected with an app but not yet stored
+		if ($is_connected && !$is_quick_connect) {
 			$stored_version = get_option('prodshow_shopify_api_version', '');
 			if (empty($stored_version)) {
 				// Try to detect and store the API version now
@@ -466,66 +444,7 @@ class PRODSHOW_Admin_Settings
 					}
 					?>
 
-					<!-- Getting Started Guide (show only if not connected) -->
-					<?php if (!$connection_status['success'] && (empty(get_option('prodshow_shopify_url')) || empty(get_option('prodshow_shopify_access_token')))): ?>
-							<div class="prodshow-section">
-								<div class="prodshow-section-header">
-									<span class="prodshow-eyebrow"><?php esc_html_e('Get started', 'products-showcase'); ?></span>
-									<h2><?php esc_html_e('Quick Start', 'products-showcase'); ?></h2>
-									<p><?php esc_html_e('Connect your Shopify store in 3 easy steps:', 'products-showcase'); ?></p>
-								</div>
-								<div class="prodshow-banner-content">
-									<ol class="prodshow-steps">
-										<li>
-											<strong><?php esc_html_e('Create an App in Shopify Dev Dashboard', 'products-showcase'); ?></strong>
-											<p>
-												<?php esc_html_e('Go to Shopify Admin → Settings → Apps and sales channels → Develop apps → Build apps in Dev Dashboard', 'products-showcase'); ?><br>
-												<?php esc_html_e('Click "Create app" → Use "Start from Dev Dashboard" section → Enter app name and click "Create"', 'products-showcase'); ?>
-											</p>
-										</li>
-										<li>
-											<strong><?php esc_html_e('Configure App Version', 'products-showcase'); ?></strong>
-											<p>
-												<?php esc_html_e('In the Versions section, click "New version"', 'products-showcase'); ?><br>
-												• <?php esc_html_e('In the Access section, add "read_products" to Scopes', 'products-showcase'); ?><br>
-												• <?php 
-													echo wp_kses(
-														sprintf(
-															/* translators: %s: redirect URL */
-															__('In Redirect URLs, paste: %s', 'products-showcase'),
-															'<code>' . esc_html(PRODSHOW_Shopify_OAuth::get_redirect_uri()) . '</code>'
-														),
-														array('code' => array())
-													);
-												?><br>
-												• <?php esc_html_e('Click "Release" and confirm in the popup', 'products-showcase'); ?>
-											</p>
-										</li>
-										<li>
-											<strong><?php esc_html_e('Install App & Get Credentials', 'products-showcase'); ?></strong>
-											<p>
-												<?php esc_html_e('Go to "Distribution" (right sidebar) → Enter your store domain → Generate link and install', 'products-showcase'); ?><br>
-												<small><?php esc_html_e('Note: Apps created from a merchant store use "Custom distribution" by default — this is correct.', 'products-showcase'); ?></small><br>
-												<?php esc_html_e('Go to "Settings" → Copy Client ID and Secret → Paste them below and click "Connect to Shopify"', 'products-showcase'); ?>
-											</p>
-										</li>
-									</ol>
-									<div class="prodshow-banner-links">
-										<a href="https://youtu.be/Ucg95zZiZwk" target="_blank" rel="noopener noreferrer" class="button button-primary prodshow-banner-link">
-											<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-												<polygon points="5 3 19 12 5 21 5 3"></polygon>
-											</svg>
-											<?php esc_html_e('Watch Video Tutorial', 'products-showcase'); ?>
-										</a>
-										<a href="https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/" target="_blank" rel="noopener noreferrer" class="button prodshow-banner-link">
-											<?php esc_html_e('Shopify Documentation', 'products-showcase'); ?>
-										</a>
-									</div>
-								</div>
-							</div>
-					<?php endif; ?>
-
-					<?php if ($connection_status['success']): ?>
+					<?php if ($is_connected): ?>
 							<div class="prodshow-connection-status-card success">
 								<div class="prodshow-status-icon">
 									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -550,6 +469,11 @@ class PRODSHOW_Admin_Settings
 											<span class="prodshow-status-value"><?php echo esc_html(get_option('prodshow_shopify_url')); ?></span>
 										</div>
 										<div class="prodshow-status-item">
+											<span class="prodshow-status-label"><?php esc_html_e('Connected with:', 'products-showcase'); ?></span>
+											<span class="prodshow-status-value"><?php echo $is_quick_connect ? esc_html__('Quick Connect', 'products-showcase') : esc_html__('Shopify app', 'products-showcase'); ?></span>
+										</div>
+										<?php if (!$is_quick_connect): ?>
+										<div class="prodshow-status-item">
 											<span class="prodshow-status-label"><?php esc_html_e('API Version:', 'products-showcase'); ?></span>
 											<span class="prodshow-status-value prodshow-api-version-display">
 												<?php 
@@ -568,13 +492,14 @@ class PRODSHOW_Admin_Settings
 												<input type="hidden" id="prodshow-api-version-nonce" value="<?php echo esc_attr(wp_create_nonce('prodshow_oauth_nonce')); ?>">
 											</span>
 										</div>
+										<?php endif; ?>
 										<div class="prodshow-status-item">
 											<a href="<?php echo esc_url($recheck_url); ?>" class="button button-small"><?php esc_html_e('Re-check connection', 'products-showcase'); ?></a>
 										</div>
 									</div>
 								</div>
 							</div>
-					<?php elseif (!empty(get_option('prodshow_shopify_url')) && !empty(get_option('prodshow_shopify_access_token'))): ?>
+					<?php elseif (PRODSHOW_Shopify_API::is_configured()): ?>
 							<div class="prodshow-connection-status-card error">
 								<div class="prodshow-status-icon">
 									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -605,125 +530,10 @@ class PRODSHOW_Admin_Settings
 							</div>
 					<?php endif; ?>
 
-					<form method="post" action="options.php">
+					<?php $this->render_connection_section($is_connected, $is_quick_connect); ?>
+
+					<form method="post" action="options.php" id="prodshow-settings-form">
 						<?php settings_fields('prodshow_settings'); ?>
-
-						<!-- Shopify Connection Section (OAuth) -->
-						<div class="prodshow-section" id="prodshow-oauth-section">
-							<div class="prodshow-section-header">
-								<span class="prodshow-eyebrow"><?php esc_html_e('Connection', 'products-showcase'); ?></span>
-								<h2><?php esc_html_e('Connect to Shopify', 'products-showcase'); ?></h2>
-								<p><?php esc_html_e('Connect your WordPress site to your Shopify store using secure OAuth authentication. Just enter your app credentials and click connect!', 'products-showcase'); ?></p>
-							</div>
-
-							<?php if ($is_oauth_connected && $connection_status['success']): ?>
-								<!-- Already connected via OAuth - show minimal info -->
-								<div class="prodshow-oauth-connected-info">
-									<p class="prodshow-oauth-status">
-										<span class="dashicons dashicons-yes-alt"></span>
-										<?php esc_html_e('Connected via OAuth', 'products-showcase'); ?>
-									</p>
-									<button type="button" id="prodshow-disconnect-btn" class="button button-secondary">
-										<?php esc_html_e('Disconnect', 'products-showcase'); ?>
-									</button>
-									<input type="hidden" id="prodshow-oauth-nonce" value="<?php echo esc_attr(wp_create_nonce('prodshow_oauth_nonce')); ?>">
-									<!-- Preserve OAuth credentials when saving other settings -->
-									<input type="hidden" name="prodshow_shopify_url" value="<?php echo esc_attr(get_option('prodshow_shopify_url')); ?>">
-									<input type="hidden" name="prodshow_shopify_client_id" value="<?php echo esc_attr(get_option('prodshow_shopify_client_id')); ?>">
-									<input type="hidden" name="prodshow_shopify_client_secret" value="<?php echo esc_attr(get_option('prodshow_shopify_client_secret')); ?>">
-								</div>
-							<?php else: ?>
-								<table class="form-table" role="presentation">
-									<tbody>
-										<tr>
-											<th scope="row">
-												<label for="prodshow_shopify_url"><?php esc_html_e('Shopify Store URL', 'products-showcase'); ?> <span class="required">*</span></label>
-											</th>
-											<td>
-												<input type="text" 
-														 id="prodshow_shopify_url"
-														 name="prodshow_shopify_url"
-														 value="<?php echo esc_attr(get_option('prodshow_shopify_url')); ?>"
-														 class="regular-text"
-														 placeholder="your-store.myshopify.com"
-														 required>
-												<p class="description">
-													<?php esc_html_e('Your Shopify store URL (without https://). Example: my-store.myshopify.com', 'products-showcase'); ?>
-												</p>
-											</td>
-										</tr>
-
-										<tr>
-											<th scope="row">
-												<label for="prodshow_shopify_client_id"><?php esc_html_e('Client ID', 'products-showcase'); ?> <span class="required">*</span></label>
-											</th>
-											<td>
-												<input type="text" 
-														 id="prodshow_shopify_client_id"
-														 name="prodshow_shopify_client_id"
-														 value="<?php echo esc_attr(get_option('prodshow_shopify_client_id')); ?>"
-														 class="regular-text"
-														 placeholder="e.g., 1234567890abcdef..."
-														 autocomplete="off"
-														 required>
-												<p class="description">
-													<?php esc_html_e('Found in your Shopify Dev Dashboard app under "Settings" → "Credentials" → "Client ID"', 'products-showcase'); ?>
-												</p>
-											</td>
-										</tr>
-
-										<tr>
-											<th scope="row">
-												<label for="prodshow_shopify_client_secret"><?php esc_html_e('Client Secret', 'products-showcase'); ?> <span class="required">*</span></label>
-											</th>
-											<td>
-												<input type="password" 
-														 id="prodshow_shopify_client_secret"
-														 name="prodshow_shopify_client_secret"
-														 value="<?php echo esc_attr(get_option('prodshow_shopify_client_secret')); ?>"
-														 class="regular-text"
-														 placeholder="e.g., shpss_..."
-														 autocomplete="off"
-														 required>
-												<p class="description">
-													<?php esc_html_e('Found in your Shopify Dev Dashboard app under "Settings" → "Credentials" → "Secret"', 'products-showcase'); ?>
-												</p>
-											</td>
-										</tr>
-
-										<tr>
-											<th scope="row">
-												<label><?php esc_html_e('Redirect URL', 'products-showcase'); ?></label>
-											</th>
-											<td>
-												<div class="prodshow-redirect-url-box">
-													<code id="prodshow-redirect-url"><?php echo esc_html(PRODSHOW_Shopify_OAuth::get_redirect_uri()); ?></code>
-													<button type="button" id="prodshow-copy-redirect-url" class="button button-small" title="<?php esc_attr_e('Copy to clipboard', 'products-showcase'); ?>">
-														<span class="dashicons dashicons-clipboard"></span>
-													</button>
-												</div>
-												<p class="description">
-													<?php esc_html_e('Copy this URL and paste it in your Shopify app\'s "Redirect URLs" field when creating a new version.', 'products-showcase'); ?>
-												</p>
-											</td>
-										</tr>
-									</tbody>
-								</table>
-
-								<div class="prodshow-oauth-actions">
-									<button type="button" id="prodshow-connect-btn" class="button button-primary button-large prodshow-connect-button">
-										<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-											<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-											<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-										</svg>
-										<?php esc_html_e('Connect to Shopify', 'products-showcase'); ?>
-									</button>
-									<span class="prodshow-oauth-spinner spinner"></span>
-								</div>
-
-								<input type="hidden" id="prodshow-oauth-nonce" value="<?php echo esc_attr(wp_create_nonce('prodshow_oauth_nonce')); ?>">
-							<?php endif; ?>
-						</div>
 
 						<!-- General Settings Section -->
 						<div class="prodshow-section">
@@ -879,11 +689,208 @@ class PRODSHOW_Admin_Settings
 
 						<!-- Save Button -->
 						<div class="prodshow-save-button-container">
-							<?php submit_button(__('Save All Settings', 'products-showcase'), 'primary large', 'submit', false); ?>
+							<?php submit_button(__('Save Settings', 'products-showcase'), 'primary large', 'submit', false); ?>
 						</div>
 					</form>
 				</div>
 				<?php
+	}
+
+	/**
+	 * Render the section that connects, shows, or disconnects the store
+	 *
+	 * @param bool $is_connected     Whether the current connection works.
+	 * @param bool $is_quick_connect Whether the store is connected through Quick Connect.
+	 */
+	private function render_connection_section($is_connected, $is_quick_connect)
+	{
+		?>
+		<div class="prodshow-section" id="prodshow-connection-section">
+			<div class="prodshow-section-header">
+				<span class="prodshow-eyebrow"><?php esc_html_e('Connection', 'products-showcase'); ?></span>
+				<?php if ($is_connected): ?>
+					<h2><?php esc_html_e('Your store', 'products-showcase'); ?></h2>
+					<?php if ($is_quick_connect): ?>
+						<p><?php esc_html_e('The plugin shows the products that are published in your online store. It has no access to anything else in your Shopify account.', 'products-showcase'); ?></p>
+					<?php else: ?>
+						<p><?php esc_html_e('The plugin reads your products through your own Shopify app.', 'products-showcase'); ?></p>
+					<?php endif; ?>
+				<?php else: ?>
+					<h2><?php esc_html_e('Connect your store', 'products-showcase'); ?></h2>
+					<p><?php esc_html_e('Enter your store address to show its products. You do not need a Shopify app or an access token.', 'products-showcase'); ?></p>
+				<?php endif; ?>
+			</div>
+
+			<?php if ($is_connected): ?>
+				<div class="prodshow-oauth-connected-info">
+					<p class="prodshow-oauth-status">
+						<span class="dashicons dashicons-yes-alt"></span>
+						<?php echo $is_quick_connect ? esc_html__('Connected with Quick Connect', 'products-showcase') : esc_html__('Connected with a Shopify app', 'products-showcase'); ?>
+					</p>
+					<button type="button" id="prodshow-disconnect-btn" class="button button-secondary">
+						<?php esc_html_e('Disconnect', 'products-showcase'); ?>
+					</button>
+				</div>
+				<input type="hidden" id="prodshow_shopify_url" value="<?php echo esc_attr(get_option('prodshow_shopify_url')); ?>">
+			<?php else: ?>
+				<form id="prodshow-quick-connect-form" class="prodshow-quick-connect">
+					<label for="prodshow_shopify_url"><?php esc_html_e('Store address', 'products-showcase'); ?></label>
+					<div class="prodshow-quick-connect__row">
+						<input type="text"
+							id="prodshow_shopify_url"
+							value="<?php echo esc_attr(get_option('prodshow_shopify_url')); ?>"
+							class="regular-text"
+							placeholder="your-store.myshopify.com"
+							autocomplete="off"
+							autocapitalize="none"
+							spellcheck="false"
+							aria-describedby="prodshow-shop-url-help prodshow-quick-connect-error">
+						<button type="submit" class="button button-primary"><?php esc_html_e('Connect', 'products-showcase'); ?></button>
+						<span class="spinner"></span>
+					</div>
+					<p id="prodshow-quick-connect-error" class="prodshow-form-error" role="alert"></p>
+					<p id="prodshow-shop-url-help" class="description"><?php esc_html_e('Your own domain works too, for example www.your-store.com.', 'products-showcase'); ?></p>
+					<input type="hidden" id="prodshow-quick-connect-nonce" value="<?php echo esc_attr(wp_create_nonce(PRODSHOW_Shopify_Storefront::NONCE_ACTION)); ?>">
+				</form>
+			<?php endif; ?>
+
+			<?php
+			// An app connection that works needs no setup form.
+			if (!$is_connected || !PRODSHOW_Shopify_OAuth::is_connected_via_oauth()) {
+				$this->render_app_connection_form(!$is_connected && (PRODSHOW_Shopify_OAuth::has_oauth_credentials() || PRODSHOW_Shopify_Token::needs_reconnect()));
+			}
+			?>
+
+			<input type="hidden" id="prodshow-oauth-nonce" value="<?php echo esc_attr(wp_create_nonce('prodshow_oauth_nonce')); ?>">
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render the collapsible form that connects through the user's own Shopify app
+	 *
+	 * @param bool $open Whether the form starts expanded.
+	 */
+	private function render_app_connection_form($open)
+	{
+		?>
+		<details id="prodshow-app-connection" class="prodshow-app-connection" <?php echo $open ? 'open' : ''; ?>>
+			<summary><?php esc_html_e('Connect with a Shopify app instead', 'products-showcase'); ?></summary>
+
+			<div class="prodshow-banner-content">
+				<p><?php esc_html_e('Use this when your store is password protected, or to show products that are not published in your online store.', 'products-showcase'); ?></p>
+
+				<ol class="prodshow-steps">
+					<li>
+						<strong><?php esc_html_e('Create an App in Shopify Dev Dashboard', 'products-showcase'); ?></strong>
+						<p>
+							<?php esc_html_e('Go to Shopify Admin → Settings → Apps and sales channels → Develop apps → Build apps in Dev Dashboard', 'products-showcase'); ?><br>
+							<?php esc_html_e('Click "Create app" → Use "Start from Dev Dashboard" section → Enter app name and click "Create"', 'products-showcase'); ?>
+						</p>
+					</li>
+					<li>
+						<strong><?php esc_html_e('Configure App Version', 'products-showcase'); ?></strong>
+						<p>
+							<?php esc_html_e('In the Versions section, click "New version"', 'products-showcase'); ?><br>
+							• <?php esc_html_e('In the Access section, add "read_products" to Scopes', 'products-showcase'); ?><br>
+							• <?php 
+								echo wp_kses(
+									sprintf(
+										/* translators: %s: redirect URL */
+										__('In Redirect URLs, paste: %s', 'products-showcase'),
+										'<code>' . esc_html(PRODSHOW_Shopify_OAuth::get_redirect_uri()) . '</code>'
+									),
+									array('code' => array())
+								);
+							?><br>
+							• <?php esc_html_e('Click "Release" and confirm in the popup', 'products-showcase'); ?>
+						</p>
+					</li>
+					<li>
+						<strong><?php esc_html_e('Install App & Get Credentials', 'products-showcase'); ?></strong>
+						<p>
+							<?php esc_html_e('Go to "Distribution" (right sidebar) → Enter your store domain → Generate link and install', 'products-showcase'); ?><br>
+							<small><?php esc_html_e('Note: Apps created from a merchant store use "Custom distribution" by default — this is correct.', 'products-showcase'); ?></small><br>
+							<?php esc_html_e('Go to "Settings" → Copy Client ID and Secret → Paste them below and click "Connect with app"', 'products-showcase'); ?>
+						</p>
+					</li>
+				</ol>
+				<div class="prodshow-banner-links">
+					<a href="https://youtu.be/Ucg95zZiZwk" target="_blank" rel="noopener noreferrer" class="button prodshow-banner-link">
+						<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<polygon points="5 3 19 12 5 21 5 3"></polygon>
+						</svg>
+						<?php esc_html_e('Watch Video Tutorial', 'products-showcase'); ?>
+					</a>
+					<a href="https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/" target="_blank" rel="noopener noreferrer" class="button prodshow-banner-link">
+						<?php esc_html_e('Shopify Documentation', 'products-showcase'); ?>
+					</a>
+				</div>
+			</div>
+
+			<form id="prodshow-app-connect-form">
+				<table class="form-table" role="presentation">
+					<tbody>
+						<tr>
+							<th scope="row">
+								<label for="prodshow_shopify_client_id"><?php esc_html_e('Client ID', 'products-showcase'); ?></label>
+							</th>
+							<td>
+								<input type="text" 
+										 id="prodshow_shopify_client_id"
+										 value="<?php echo esc_attr(get_option('prodshow_shopify_client_id')); ?>"
+										 class="regular-text"
+										 placeholder="e.g., 1234567890abcdef..."
+										 autocomplete="off">
+								<p class="description">
+									<?php esc_html_e('Found in your Shopify Dev Dashboard app under "Settings" → "Credentials" → "Client ID"', 'products-showcase'); ?>
+								</p>
+							</td>
+						</tr>
+
+						<tr>
+							<th scope="row">
+								<label for="prodshow_shopify_client_secret"><?php esc_html_e('Client Secret', 'products-showcase'); ?></label>
+							</th>
+							<td>
+								<input type="password" 
+										 id="prodshow_shopify_client_secret"
+										 value="<?php echo esc_attr(get_option('prodshow_shopify_client_secret')); ?>"
+										 class="regular-text"
+										 placeholder="e.g., shpss_..."
+										 autocomplete="off">
+								<p class="description">
+									<?php esc_html_e('Found in your Shopify Dev Dashboard app under "Settings" → "Credentials" → "Secret"', 'products-showcase'); ?>
+								</p>
+							</td>
+						</tr>
+
+						<tr>
+							<th scope="row">
+								<label><?php esc_html_e('Redirect URL', 'products-showcase'); ?></label>
+							</th>
+							<td>
+								<div class="prodshow-redirect-url-box">
+									<code id="prodshow-redirect-url"><?php echo esc_html(PRODSHOW_Shopify_OAuth::get_redirect_uri()); ?></code>
+									<button type="button" id="prodshow-copy-redirect-url" class="button button-small" title="<?php esc_attr_e('Copy to clipboard', 'products-showcase'); ?>">
+										<span class="dashicons dashicons-clipboard"></span>
+									</button>
+								</div>
+								<p class="description">
+									<?php esc_html_e('Copy this URL and paste it in your Shopify app\'s "Redirect URLs" field when creating a new version.', 'products-showcase'); ?>
+								</p>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="prodshow-oauth-actions">
+					<button type="submit" id="prodshow-connect-btn" class="button button-primary"><?php esc_html_e('Connect with app', 'products-showcase'); ?></button>
+					<span class="spinner"></span>
+					<p id="prodshow-app-connect-error" class="prodshow-form-error" role="alert"></p>
+				</div>
+			</form>
+		</details>
+		<?php
 	}
 
 	/**
@@ -927,75 +934,11 @@ class PRODSHOW_Admin_Settings
 			}
 		}
 
-		$status = $this->request_connection_status($force);
+		$status = PRODSHOW_Shopify_API::check_connection(15, $force);
 
 		set_transient($cache_key, $status, $status['success'] ? 15 * MINUTE_IN_SECONDS : 2 * MINUTE_IN_SECONDS);
 
 		return $status;
-	}
-
-	/**
-	 * Run the live Shopify connection test
-	 *
-	 * @param bool $force Retry even when an earlier token renewal failed.
-	 * @return array Connection status.
-	 */
-	private function request_connection_status($force = false)
-	{
-		$shop_url = get_option('prodshow_shopify_url');
-		$access_token = get_option('prodshow_shopify_access_token');
-
-		if (empty($shop_url) || empty($access_token)) {
-			return array(
-				'success' => false,
-				'message' => __('Please configure your Shopify credentials.', 'products-showcase'),
-			);
-		}
-
-		// Sanitize and validate shop URL
-		$shop_url = trim($shop_url);
-		if (empty($shop_url)) {
-			return array(
-				'success' => false,
-				'message' => __('Shopify store URL cannot be empty.', 'products-showcase'),
-			);
-		}
-
-		$query = '{
-			shop {
-				name
-			}
-		}';
-
-		$response = PRODSHOW_Shopify_Token::admin_request(array('query' => $query), 15, $force);
-
-		if (is_wp_error($response)) {
-			return array(
-				'success' => false,
-				'message' => $response->get_error_message(),
-			);
-		}
-
-		$body = json_decode(wp_remote_retrieve_body($response), true);
-
-		if (isset($body['errors'])) {
-			return array(
-				'success' => false,
-				'message' => isset($body['errors'][0]['message']) ? $body['errors'][0]['message'] : __('Unknown error', 'products-showcase'),
-			);
-		}
-
-		if (isset($body['data']['shop']['name'])) {
-			return array(
-				'success' => true,
-				'shop_name' => $body['data']['shop']['name'],
-			);
-		}
-
-		return array(
-			'success' => false,
-			'message' => __('Unable to verify connection.', 'products-showcase'),
-		);
 	}
 
 	/**

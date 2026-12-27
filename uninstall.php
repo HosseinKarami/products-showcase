@@ -20,6 +20,7 @@ function prodshow_uninstall_site() {
 	$options = array(
 		// Connection.
 		'prodshow_shopify_url',
+		'prodshow_quick_connect',
 		'prodshow_shopify_access_token',
 		'prodshow_shopify_token_meta',
 		'prodshow_shopify_needs_reconnect',

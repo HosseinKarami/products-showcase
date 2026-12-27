@@ -16,23 +16,9 @@
         // Auto-hide success notices after 5 seconds
         $('.prodshow-connection-status.success').delay(5000).fadeOut(400);
 
-        // Form validation for settings page
-        $('#prodshow-settings form').on('submit', function(e) {
-            var shopifyUrl = $('#prodshow_shopify_url').val();
-
-            // Basic validation
-            if (shopifyUrl && !shopifyUrl.match(/^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/)) {
-                e.preventDefault();
-                alert('Please enter a valid Shopify store URL (e.g., your-store.myshopify.com)');
-                $('#prodshow_shopify_url').focus();
-                return false;
-            }
-            
-            // Add visual feedback to button
-            var $btn = $(this).find('.button-primary');
-            $btn.val('Saving...');
-            
-            return true; // Allow form to submit
+        // Show that the settings are being saved
+        $('#prodshow-settings-form').on('submit', function() {
+            $(this).find('.button-primary').val('Saving...');
         });
 
         // Clear Cache button handler
@@ -61,77 +47,69 @@
         });
 
         /**
-         * OAuth Connect to Shopify
+         * Send a connection form and follow the redirect it returns
+         *
+         * @param {jQuery}   $form  Form being submitted.
+         * @param {jQuery}   $error Element that shows an error message.
+         * @param {Object}   data   Request data.
+         * @param {Function} onFail Optional callback, receives the error code.
          */
-        $('#prodshow-connect-btn').on('click', function(e) {
-            e.preventDefault();
-            
-            var $btn = $(this);
-            var $spinner = $('.prodshow-oauth-spinner');
-            var nonce = $('#prodshow-oauth-nonce').val();
-            
-            // Get form values
-            var shopUrl = $('#prodshow_shopify_url').val().trim();
-            var clientId = $('#prodshow_shopify_client_id').val().trim();
-            var clientSecret = $('#prodshow_shopify_client_secret').val().trim();
-            
-            // Validate fields
-            if (!shopUrl) {
-                alert('Please enter your Shopify store URL.');
-                $('#prodshow_shopify_url').focus();
-                return;
-            }
-            
-            if (!clientId) {
-                alert('Please enter your Client ID.');
-                $('#prodshow_shopify_client_id').focus();
-                return;
-            }
-            
-            if (!clientSecret) {
-                alert('Please enter your Client Secret.');
-                $('#prodshow_shopify_client_secret').focus();
-                return;
-            }
-            
-            // Validate shop URL format
-            if (!shopUrl.match(/^[a-zA-Z0-9][a-zA-Z0-9\-]*\.myshopify\.com$/)) {
-                alert('Please enter a valid Shopify store URL (e.g., your-store.myshopify.com)');
-                $('#prodshow_shopify_url').focus();
-                return;
-            }
-            
-            // Show loading state
-            $btn.prop('disabled', true);
-            $spinner.addClass('is-active');
-            
-            // Make AJAX request to initiate OAuth
-            $.ajax({
-                url: ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'prodshow_initiate_oauth',
-                    nonce: nonce,
-                    shop_url: shopUrl,
-                    client_id: clientId,
-                    client_secret: clientSecret
-                },
-                success: function(response) {
-                    if (response.success && response.data.redirect_url) {
-                        // Redirect to Shopify for authorization
-                        window.location.href = response.data.redirect_url;
-                    } else {
-                        alert(response.data.message || 'Failed to initiate connection. Please try again.');
-                        $btn.prop('disabled', false);
-                        $spinner.removeClass('is-active');
-                    }
-                },
-                error: function(xhr, status, error) {
-                    console.error('OAuth Error:', error);
-                    alert('Connection error. Please try again.');
-                    $btn.prop('disabled', false);
-                    $spinner.removeClass('is-active');
+        function sendConnectionForm($form, $error, data, onFail) {
+            var $btn = $form.find('button[type="submit"]').prop('disabled', true);
+            var $spinner = $form.find('.spinner').addClass('is-active');
+
+            function fail(message, code) {
+                $error.text(message || prodshowAdmin.requestFailed);
+                $btn.prop('disabled', false);
+                $spinner.removeClass('is-active');
+                if (onFail) {
+                    onFail(code);
                 }
+            }
+
+            $error.text('');
+
+            $.post(ajaxurl, data).done(function(response) {
+                if (response.success && response.data.redirect_url) {
+                    window.location.href = response.data.redirect_url;
+                } else {
+                    fail(response.data && response.data.message, response.data && response.data.code);
+                }
+            }).fail(function() {
+                fail();
+            });
+        }
+
+        /**
+         * Quick Connect: only needs the store address
+         */
+        $('#prodshow-quick-connect-form').on('submit', function(e) {
+            e.preventDefault();
+
+            sendConnectionForm($(this), $('#prodshow-quick-connect-error'), {
+                action: 'prodshow_quick_connect',
+                nonce: $('#prodshow-quick-connect-nonce').val(),
+                shop_url: $('#prodshow_shopify_url').val()
+            }, function(code) {
+                // The store can only be connected with an app: show how
+                if (code === 'store_locked') {
+                    $('#prodshow-app-connection').prop('open', true);
+                }
+            });
+        });
+
+        /**
+         * Connect with a Shopify app: continues on Shopify's approval page
+         */
+        $('#prodshow-app-connect-form').on('submit', function(e) {
+            e.preventDefault();
+
+            sendConnectionForm($(this), $('#prodshow-app-connect-error'), {
+                action: 'prodshow_initiate_oauth',
+                nonce: $('#prodshow-oauth-nonce').val(),
+                shop_url: $('#prodshow_shopify_url').val(),
+                client_id: $('#prodshow_shopify_client_id').val(),
+                client_secret: $('#prodshow_shopify_client_secret').val()
             });
         });
 
@@ -141,18 +119,12 @@
         $('#prodshow-disconnect-btn').on('click', function(e) {
             e.preventDefault();
             
-            if (!confirm('Are you sure you want to disconnect from Shopify? You will need to reconnect to continue using the plugin.')) {
+            if (!confirm('Are you sure you want to disconnect from Shopify? Your products will stop showing on this site until you connect again.')) {
                 return;
             }
             
             var $btn = $(this);
-            var nonce = $('#prodshow-oauth-nonce').val() || $('input[name="_wpnonce"]').val();
-            
-            // If no nonce found, create one from the hidden field
-            if (!nonce) {
-                // Try to get it from the page
-                nonce = $('#prodshow-clear-cache-nonce').val();
-            }
+            var nonce = $('#prodshow-oauth-nonce').val();
             
             $btn.prop('disabled', true).text('Disconnecting...');
             

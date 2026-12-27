@@ -4,7 +4,7 @@ Donate link: https://buymeacoffee.com/hosseinkarami
 Tags: shopify, ecommerce, products, gutenberg, blocks
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.6.2
+Stable tag: 1.7.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,20 +13,22 @@ Display Shopify products and collections in beautiful carousels or grids using n
 
 == Description ==
 
-Display your Shopify products on WordPress with beautiful, responsive carousels and grids. Built as a native Gutenberg block with OAuth authentication for easy setup.
+Display your Shopify products on WordPress with beautiful, responsive carousels and grids. Enter your store address, add the block and your products are on the page. A public store needs no Shopify app, no credentials and no access token.
 
 = Features =
 
+* **Quick Connect** - Enter your store address to connect. No Shopify app needed when your store is open to the public
 * **Native Gutenberg Block** - Built with React, no jQuery or third-party services on the frontend
 * **Beautiful Carousels** - Touch and trackpad friendly product carousels powered by Embla Carousel
 * **Smart Product Display** - Show individual products or entire collections
 * **Color Swatches** - Visual product color options with hover effects
 * **Carousel or Grid Layout** - Horizontal carousel or a responsive grid with 2-6 columns
 * **Fully Responsive** - Optimized for all screen sizes and devices
-* **Performance Optimized** - Smart caching and lazy loading
+* **Performance Optimized** - Smart caching, lazy loading and images sized for the card
 * **Live Search** - Real-time product/collection search in block editor
 * **Sale Badges** - Automatic sale badge and struck-through compare-at prices
-* **OAuth Authentication** - Secure one-click connection to Shopify
+* **Prices in Any Currency** - Formatted for your site's language, with the right number of decimals
+* **Shopify App Connection** - Secure OAuth connection for password-protected stores and products that are not in your online store
 
 = Use Cases =
 
@@ -38,7 +40,7 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 = Requirements =
 
 * WordPress 6.3+, PHP 7.4+
-* A Shopify store with Admin API access
+* A Shopify store. If it is password protected, you also need a Shopify app (see Installation)
 
 = Links =
 
@@ -48,13 +50,13 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 
 == External Services ==
 
-This plugin connects to the **Shopify Admin API** to fetch your product data.
+This plugin connects to Shopify to fetch your product data. Quick Connect uses the public **Shopify Storefront API**. A connection with a Shopify app uses the **Shopify Admin API**.
 
 **Service Provider**: Shopify Inc.
-**Data Transmitted**: Store URL, OAuth credentials (when you connect and when the plugin renews its access), and product queries
-**When**: During setup, when searching products in editor, when displaying products (cached for 1 hour), and once a week in the background to keep the connection active
+**Data Transmitted**: Store address and product queries. With a Shopify app also the OAuth credentials (when you connect and when the plugin renews its access). If you enter your own domain, the plugin asks that website for its myshopify.com address
+**When**: During setup, when searching products in editor, when displaying products (cached for 1 hour), and, with a Shopify app, once a week in the background to keep the connection active
 
-**Privacy**: All Admin API calls are made server-side and the plugin itself sends no visitor data to Shopify. Product data is cached locally. Note that visitors' browsers load product images directly from Shopify's CDN (cdn.shopify.com), and product links open on your Shopify store, so Shopify may receive standard request data (such as IP address) from visitors in the same way as any embedded image or outbound link.
+**Privacy**: All API calls are made server-side and the plugin itself sends no visitor data to Shopify. Product data is cached locally. Note that visitors' browsers load product images directly from Shopify's CDN (cdn.shopify.com), and product links open on your Shopify store, so Shopify may receive standard request data (such as IP address) from visitors in the same way as any embedded image or outbound link.
 
 **Shopify Legal**:
 * [Terms of Service](https://www.shopify.com/legal/terms)
@@ -65,16 +67,18 @@ This plugin connects to the **Shopify Admin API** to fetch your product data.
 
 = Video Tutorial =
 
-Watch the complete setup walkthrough on YouTube: [How to Connect Shopify to WordPress](https://youtu.be/Ucg95zZiZwk)
+Watch how to connect with a Shopify app on YouTube: [How to Connect Shopify to WordPress](https://youtu.be/Ucg95zZiZwk). Stores that are open to the public can skip this and use Quick Connect.
 
 = Standard Installation =
 
 1. Upload the plugin files to `/wp-content/plugins/products-showcase/`, or install through the WordPress plugins screen
 2. Activate the plugin through the 'Plugins' screen in WordPress
 3. Go to **Shopify Products** in the WordPress admin menu
-4. Enter your store URL, Client ID and Client Secret, then click **Connect to Shopify** (see "Creating Your Shopify App" below)
+4. Enter your store address, for example `your-store.myshopify.com` or your own domain, and click **Connect**
 5. Create or edit a page/post and add the "Shopify Products" block
 6. Search and select products or a collection to display
+
+Is your store password protected, or do you want to show products that are not published in your online store? Then connect with a Shopify app, see "Creating Your Shopify App" below.
 
 = Development Installation =
 
@@ -87,6 +91,8 @@ For active development with hot reloading:
 5. Activate the plugin in WordPress
 
 = Creating Your Shopify App =
+
+You only need this when Quick Connect does not fit your store.
 
 **Step 1: Create the App**
 
@@ -122,13 +128,21 @@ For active development with hot reloading:
 
 == Configuration ==
 
-= Easy OAuth Setup =
+= Quick Connect =
 
 1. Navigate to **Shopify Products** in WordPress admin
-2. Enter your **Shopify Store URL** (e.g., `your-store.myshopify.com`)
+2. Enter your **Store address** (e.g., `your-store.myshopify.com` or `www.your-store.com`)
+3. Click **"Connect"** - done!
+
+Quick Connect shows the products that are published in your online store. It has no access to anything else in your Shopify account.
+
+= Connect with a Shopify App =
+
+1. Navigate to **Shopify Products** in WordPress admin and enter your **Store address**
+2. Open **"Connect with a Shopify app instead"**
 3. Paste your **Client ID** from Shopify
 4. Paste your **Client Secret** from Shopify
-5. Click **"Connect to Shopify"**
+5. Click **"Connect with app"**
 6. You'll be redirected to Shopify to authorize the connection
 7. After authorizing, you're automatically redirected back - done!
 
@@ -160,7 +174,15 @@ For custom CSS classes, template overrides, hooks & filters, and developer docum
 
 = Do I need a Shopify account? =
 
-Yes, you need an active Shopify store to use this plugin. The plugin fetches product data from your Shopify store via the Admin API.
+Yes, you need an active Shopify store to use this plugin. The plugin fetches product data from your Shopify store.
+
+= Do I need to create a Shopify app? =
+
+Not when your store is open to the public. Enter your store address and click "Connect". You need an app when your store is password protected, or when you want to show products that are not published in your online store.
+
+= I already connected with a Shopify app. Do I have to change anything? =
+
+No. Your connection keeps working. If you want to switch to Quick Connect, click "Disconnect" and connect again with only your store address. Your blocks and shortcodes stay the same.
 
 = Does this plugin process payments? =
 
@@ -184,7 +206,7 @@ Yes! If you have WPGraphQL installed, the plugin automatically registers GraphQL
 
 = Will this slow down my site? =
 
-No. The plugin uses intelligent caching to minimize API calls and only loads assets on pages where the block is used. Images are lazy-loaded for optimal performance.
+No. The plugin uses intelligent caching to minimize API calls and only loads assets on pages where the block is used. Images are lazy-loaded and requested from Shopify in the size the card needs.
 
 = Can I display products from multiple Shopify stores? =
 
@@ -192,11 +214,11 @@ Currently, the plugin supports one Shopify store per WordPress installation. If 
 
 = What happens if my Shopify API credentials change? =
 
-Click the "Disconnect" button in Shopify Products settings, then reconnect using the OAuth flow with your new credentials. The plugin will automatically obtain a new access token.
+Click the "Disconnect" button in Shopify Products settings, then connect with your new credentials. The plugin will automatically obtain a new access token. Quick Connect uses no credentials.
 
 = Can I use the same Shopify app on more than one site, such as a staging copy? =
 
-Create a separate Shopify app for each site. Shopify keeps only one active connection per app and store, so connecting a second site with the same app can disconnect the first one. After copying your live site to staging, disconnect the staging copy and connect it with its own app.
+With Quick Connect there is no app, so any number of sites can show the same store. With an app, create a separate Shopify app for each site. Shopify keeps only one active connection per app and store, so connecting a second site with the same app can disconnect the first one. After copying your live site to staging, disconnect the staging copy and connect it with its own app.
 
 = Can I filter out certain products? =
 
@@ -206,14 +228,18 @@ Products set to Draft status in Shopify are hidden automatically. Developers can
 
 = Products Not Showing =
 
-1. Check API credentials in Settings → Shopify Products
+1. Check the connection on the Shopify Products page
 2. Verify connection shows green checkmark
 3. Clear cache using the button in settings
-4. Ensure products are set to Active in Shopify (Draft products are hidden)
+4. Ensure products are set to Active in Shopify (Draft products are hidden). With Quick Connect they also have to be published in your online store
+
+= "This store is password protected" =
+
+Quick Connect can only read stores that visitors can open. Remove the password in Shopify under Online Store → Preferences, or connect with a Shopify app.
 
 = "Shopify no longer accepts this connection" =
 
-Go to Shopify Products in the WordPress admin and click "Connect to Shopify" again. Your Client ID and Secret are still filled in. This can happen when the app was uninstalled in Shopify, its Client Secret changed, or the store was connected with version 1.6.1 or older using a Shopify app created on or after December 1, 2026.
+Go to Shopify Products in the WordPress admin and connect again. If your store is open to the public, its address is enough. To keep using your Shopify app, open "Connect with a Shopify app instead" and click "Connect with app". Your Client ID and Secret are still filled in. This can happen when the app was uninstalled in Shopify, its Client Secret changed, or the store was connected with version 1.6.1 or older using a Shopify app created on or after December 1, 2026.
 
 = Can't Configure Shopify App =
 
@@ -231,10 +257,23 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 4. Block editor: live product search and the hand-picked product list
 5. Single product featured two-column layout
 6. Color swatch hover switches the product image to that variant
-7. Settings page with a connected store, cache and UTM options
+7. Settings page: connect your store with only its address
 8. Carousel and grid on mobile, touch-friendly and responsive
+9. Settings page with a connected store, cache and UTM options
 
 == Changelog ==
+
+= 1.7.0 =
+* New: Quick Connect. Enter your store address and your products are ready to use, with no Shopify app, credentials or access token. Works for every store that is open to the public
+* New: your own domain works as the store address, not only the myshopify.com one
+* New: `prodshow_formatted_price` filter to change how prices are written
+* Improved: prices follow your site's language and the currency's own rules, for example ¥12,800 instead of ¥12,800.00, and 1.234,50 € on a German site
+* Improved: product images are loaded in the size the card needs instead of the original file, which makes pages with products much lighter
+* Improved: the settings page and the block explain what to do when a store cannot be reached
+* Improved: saving other settings can no longer affect the connection
+* Fixed: the photo of a color could stay on the card after moving the mouse away from its swatch
+* Fixed: fields on the settings page were wider than the screen on phones
+* Note: if your theme has its own copy of `product-card.php`, it keeps the old price format and image size until you copy the new template
 
 = 1.6.2 =
 * Fixed: stores could not connect with a Shopify app created on or after December 1, 2026. Shopify now requires access tokens that expire for these apps, and the plugin requests and renews them automatically
@@ -333,6 +372,9 @@ For detailed troubleshooting, see our [GitHub documentation](https://github.com/
 
 == Upgrade Notice ==
 
+= 1.7.0 =
+Connect a public store with only its address, no Shopify app needed. Prices now follow your site's language and currency, and product images are much lighter. Existing connections keep working without any action.
+
 = 1.6.2 =
 Fixes connecting with Shopify apps created on or after December 1, 2026. If your connection was failing, update and click "Connect to Shopify" again. Stores that already work need no action.
 
@@ -386,4 +428,4 @@ Initial release of Products Showcase – Shopify Integration. Display your Shopi
 
 == Privacy Policy ==
 
-This plugin connects to Shopify's API to fetch product data. Product information is cached locally. The plugin does NOT collect or transmit any visitor data. See [Shopify's privacy policy](https://www.shopify.com/legal/privacy) for their data handling practices.
+This plugin connects to Shopify's APIs to fetch product data. Product information is cached locally. The plugin does NOT collect or transmit any visitor data. See [Shopify's privacy policy](https://www.shopify.com/legal/privacy) for their data handling practices.

@@ -2,7 +2,7 @@
 
 ## Video Tutorial
 
-Watch the complete setup walkthrough on YouTube: **[How to Connect Shopify to WordPress](https://youtu.be/Ucg95zZiZwk)**
+Watch how to connect with a Shopify app on YouTube: **[How to Connect Shopify to WordPress](https://youtu.be/Ucg95zZiZwk)**. Stores that are open to the public do not need an app, see Step 3.
 
 ## Quick Start (5 Minutes)
 
@@ -19,7 +19,21 @@ composer install --no-dev
 2. Find "Products Showcase – Shopify Integration for WordPress"
 3. Click "Activate"
 
-### Step 3: Create a Shopify App
+### Step 3: Connect Your Store
+
+1. Go to WordPress Admin → **Shopify Products**
+2. Enter your **Store address**
+   - Example: `your-store.myshopify.com`, or your own domain such as `www.your-store.com`
+3. Click **"Connect"**
+4. You should see "Connected to Shopify" with the name of your store
+
+That is all for a store that is open to the public. You can go on to [Using the Block](#using-the-block).
+
+## Connect with a Shopify App
+
+Use this instead of Step 3 when your store is password protected, or when you want to show products that are not published in your online store.
+
+### App Step 1: Create a Shopify App
 
 1. Go to **Shopify Admin → Settings → Apps and sales channels → Develop apps → Build apps in Dev Dashboard**
    - This opens the Shopify Dev Dashboard
@@ -27,20 +41,20 @@ composer install --no-dev
 3. On the "Create an app" page, look for the **"Start from Dev Dashboard"** section on the right side
 4. Enter an app name (e.g., "WordPress Integration") and click **"Create"**
 
-### Step 4: Configure App Version
+### App Step 2: Configure App Version
 
 1. You'll be taken to your app's Home page
 2. In the **Versions** section (right side), click **"New version"**
 3. Scroll down to the **Access** section:
    - In the **Scopes** field, type or select `read_products`
 4. In the **Redirect URLs** field, paste the Redirect URL from your WordPress plugin settings
-   - To find this: Go to WordPress Admin → **Shopify Products** and copy the Redirect URL shown
+   - To find this: Go to WordPress Admin → **Shopify Products** and open "Connect with a Shopify app instead" to copy the Redirect URL shown
 5. Click the **"Release"** button
 6. In the popup, optionally enter a version name (e.g., "V1"), then click **"Release"**
 
    > ⚠️ **Important:** You must click "Release" — otherwise the scopes and redirect URL won't be active!
 
-### Step 5: Set Up Distribution
+### App Step 3: Set Up Distribution
 
 > **Note:** If you created your app from a merchant store (via Shopify Admin → Settings → Apps → Develop apps), your app automatically uses "Custom distribution" and you won't see other distribution options. This is expected — custom distribution is the correct method for connecting your own store to WordPress. Only apps created from a Shopify Partner account would have multiple distribution options.
 
@@ -50,28 +64,26 @@ composer install --no-dev
 4. Click **"Generate link"**
 5. Confirm in the popup by clicking **"Generate link"** again
 
-### Step 6: Install App on Your Store
+### App Step 4: Install App on Your Store
 
 1. Copy the generated **Install link** and open it in your browser
 2. You'll be redirected to your Shopify Admin with an "Install app" page
 3. Review the permissions and click **"Install"**
 
-### Step 7: Get Credentials
+### App Step 5: Get Credentials
 
 1. In the left sidebar, click **"Settings"**
 2. In the **Credentials** section, you'll find:
    - **Client ID** — click the copy button to copy it
    - **Secret** — click the eye icon to reveal, then copy it
 
-### Step 8: Connect to WordPress
+### App Step 6: Connect to WordPress
 
 1. Go to WordPress Admin → **Shopify Products**
-2. Enter your **Shopify Store URL**
-   - Example: `your-store.myshopify.com`
-   - Don't include `https://`
-3. Paste your **Client ID** (from Step 7)
-4. Paste your **Client Secret** (from Step 7)
-5. Click **"Connect to Shopify"**
+2. Enter your **Store address**, then open **"Connect with a Shopify app instead"**
+3. Paste your **Client ID** (from App Step 5)
+4. Paste your **Client Secret** (from App Step 5)
+5. Click **"Connect with app"**
 6. You'll be redirected to Shopify to authorize
 7. After authorizing, you're redirected back to WordPress
 8. You should see a green "Connected to Shopify!" message
@@ -127,7 +139,7 @@ If you're having trouble configuring your app in the Shopify Dev Dashboard:
 
 ### "No products selected or available"
 
-**Cause**: Products are out of stock or inactive in Shopify
+**Cause**: Products are out of stock or inactive in Shopify, or, with Quick Connect, not published in your online store
 
 **Solution**:
 1. Go to Shopify Admin → Products
@@ -135,17 +147,19 @@ If you're having trouble configuring your app in the Shopify Dev Dashboard:
 3. Check inventory levels
 4. Clear cache in plugin settings
 
-### "Shopify API credentials not configured"
+### "This store is password protected"
 
-**Cause**: Missing or incorrect API settings
+**Cause**: Quick Connect can only read stores that visitors can open
+
+**Solution**: Remove the password in Shopify under Online Store → Preferences, or [connect with a Shopify app](#connect-with-a-shopify-app)
+
+### The app connection does not complete
 
 **Solution**:
 1. Go to Shopify Products settings
-2. Verify Store URL is correct (no https://, no trailing slash)
-3. Verify Client ID and Client Secret are correct
-4. Make sure the Redirect URL is added to your Shopify app's "Allowed redirection URL(s)"
-5. Click "Connect to Shopify" and complete the OAuth flow
-6. Look for connection confirmation
+2. Verify that the store address, Client ID and Client Secret are correct
+3. Make sure the Redirect URL is added to your Shopify app's "Redirect URLs" and that you clicked "Release"
+4. Click "Connect with app" and approve the connection in Shopify
 
 ### "Shopify no longer accepts this connection"
 
@@ -153,7 +167,7 @@ If you're having trouble configuring your app in the Shopify Dev Dashboard:
 
 **Solution**:
 1. Go to Shopify Products settings
-2. Click "Connect to Shopify" to reconnect
+2. Connect again. If the store is open to the public, its address is enough
 3. Use a separate Shopify app for each site, including staging copies
 
 ### Autocomplete not working in editor

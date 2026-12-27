@@ -140,56 +140,13 @@ class PRODSHOW_REST_API
 	 */
 	public function get_connection_status()
 	{
-		$shop_url = get_option('prodshow_shopify_url');
-		$access_token = get_option('prodshow_shopify_access_token');
+		$status = PRODSHOW_Shopify_API::check_connection(10);
 
-		if (empty($shop_url) || empty($access_token)) {
+		if (!$status['success']) {
 			return new WP_REST_Response(
 				array(
 					'connected' => false,
-					'message' => __('Shopify credentials not configured.', 'products-showcase'),
-				),
-				200
-			);
-		}
-
-		// Sanitize and validate shop URL
-		$shop_url = trim($shop_url);
-		if (empty($shop_url)) {
-			return new WP_REST_Response(
-				array(
-					'connected' => false,
-					'message' => __('Shopify store URL cannot be empty.', 'products-showcase'),
-				),
-				200
-			);
-		}
-
-		$query = '{
-			shop {
-				name
-			}
-		}';
-
-		$response = PRODSHOW_Shopify_Token::admin_request(array('query' => $query), 10);
-
-		if (is_wp_error($response)) {
-			return new WP_REST_Response(
-				array(
-					'connected' => false,
-					'message' => $response->get_error_message(),
-				),
-				200
-			);
-		}
-
-		$body = json_decode(wp_remote_retrieve_body($response), true);
-
-		if (isset($body['data']['shop']['name'])) {
-			return new WP_REST_Response(
-				array(
-					'connected' => true,
-					'shop_name' => $body['data']['shop']['name'],
+					'message' => $status['message'],
 				),
 				200
 			);
@@ -197,8 +154,8 @@ class PRODSHOW_REST_API
 
 		return new WP_REST_Response(
 			array(
-				'connected' => false,
-				'message' => __('Unable to connect to Shopify.', 'products-showcase'),
+				'connected' => true,
+				'shop_name' => $status['shop_name'],
 			),
 			200
 		);
