@@ -1,6 +1,6 @@
 # Products Showcase – Shopify Integration
 
-A powerful WordPress plugin that displays Shopify products and collections in beautiful, responsive carousels using **native Gutenberg blocks**.
+A powerful WordPress plugin that displays Shopify products and collections in beautiful, responsive carousels and grids, with a **native Gutenberg block**, an **Elementor widget** or a shortcode.
 
 ![Version](https://img.shields.io/badge/version-1.7.0-blue.svg)
 ![WordPress](https://img.shields.io/badge/wordpress-6.3%2B-blue.svg)
@@ -21,7 +21,7 @@ A powerful WordPress plugin that displays Shopify products and collections in be
 - **📱 Fully Responsive** - Optimized for all screen sizes
 - **⚡ Performance Optimized** - Smart caching, lazy loading and images sized for the card
 - **💱 Prices in Any Currency** - Formatted for the site's language, with the right decimals
-- **🔍 Live Search** - Real-time product/collection search in block editor
+- **🔍 Live Search** - Real-time product/collection search in the block editor and in Elementor
 - **🏷️ Sale and Sold-Out Badges** - Automatic badges and struck-through compare-at prices, with an option to hide sold-out products
 - **↕️ Sorting** - Newest, best-selling, cheapest or most expensive products of a collection first
 - **🔧 Customizable** - Control product limits and display options
@@ -60,7 +60,7 @@ The Shopify API is the core service that provides all product information includ
 4. **GraphQL Queries** - Specific queries requesting product and collection data
 
 **When Data is Transmitted**:
-* **In WordPress Admin**: When you search for products or collections while editing content in the block editor
+* **In WordPress Admin**: When you search for products or collections while editing content in the block editor or Elementor
 * **On Frontend**: When your website displays products to visitors (first view only, then cached)
 * **During Testing**: When you test your API connection in the plugin settings page
 * **Weekly in the Background** (Shopify app only): To keep the connection active on sites that rarely request product data
@@ -201,7 +201,7 @@ The plugin automatically:
 
 1. **Edit** any page or post
 2. Click **"+"** to add a block
-3. Search for **"Shopify Products"**
+3. Search for **"Products Showcase"**
 4. Add the block to your content
 
 ### Block Settings

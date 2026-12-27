@@ -26,7 +26,7 @@ Display your Shopify products on WordPress with beautiful, responsive carousels 
 * **Carousel or Grid Layout** - Horizontal carousel or a responsive grid with 2-6 columns
 * **Fully Responsive** - Optimized for all screen sizes and devices
 * **Performance Optimized** - Smart caching, lazy loading and images sized for the card
-* **Live Search** - Real-time product/collection search in block editor
+* **Live Search** - Real-time product/collection search in the block editor and in Elementor
 * **Sale and Sold-Out Badges** - Automatic badges and struck-through compare-at prices, with an option to hide sold-out products
 * **Sorting** - Show the newest, best-selling, cheapest or most expensive products of a collection first
 * **Prices in Any Currency** - Formatted for your site's language, with the right number of decimals
@@ -77,7 +77,7 @@ Watch how to connect with a Shopify app on YouTube: [How to Connect Shopify to W
 2. Activate the plugin through the 'Plugins' screen in WordPress
 3. Go to **Shopify Products** in the WordPress admin menu
 4. Enter your store address, for example `your-store.myshopify.com` or your own domain, and click **Connect**
-5. Create or edit a page/post and add the "Shopify Products" block
+5. Create or edit a page/post and add the "Products Showcase" block
 6. Search and select products or a collection to display
 
 Is your store password protected, or do you want to show products that are not published in your online store? Then connect with a Shopify app, see "Creating Your Shopify App" below.
@@ -153,7 +153,7 @@ The plugin automatically obtains the access token via secure OAuth and detects t
 == Usage ==
 
 1. Edit any page or post in WordPress
-2. Click "+" to add a block and search for "Shopify Products"
+2. Click "+" to add a block and search for "Products Showcase"
 3. Choose **Products Mode** (select individual products) or **Collection Mode** (display a collection)
 4. Use the live search to find and add products
 5. Customize title, description, and product limit as needed

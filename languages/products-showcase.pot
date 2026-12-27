@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T15:00:05+00:00\n"
+"POT-Creation-Date: 2026-12-27T13:51:49+00:00\n"
 "Project-Id-Version: Products Showcase – Shopify Integration 1.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/products-showcase\n"
 "X-Domain: products-showcase\n"
@@ -45,7 +45,7 @@ msgid "Overview"
 msgstr ""
 
 #: includes/class-admin-settings.php:155
-msgid "Products Showcase displays your Shopify products and collections on WordPress using a native Gutenberg block (and a [products_showcase] shortcode) with touch-friendly carousels."
+msgid "Products Showcase displays your Shopify products and collections on WordPress in carousels or grids. Use the \"Products Showcase\" block, the \"Shopify Products\" widget in Elementor, or the [products_showcase] shortcode."
 msgstr ""
 
 #: includes/class-admin-settings.php:156
@@ -176,7 +176,7 @@ msgid "🎉 Successfully connected to Shopify! Your store is now linked."
 msgstr ""
 
 #: includes/class-admin-settings.php:391
-msgid "Your store is connected. Add the \"Shopify Products\" block to a page or post to show your products."
+msgid "Your store is connected. To show your products, add the \"Products Showcase\" block to a page or post, or the \"Shopify Products\" widget in Elementor."
 msgstr ""
 
 #: includes/class-admin-settings.php:393
